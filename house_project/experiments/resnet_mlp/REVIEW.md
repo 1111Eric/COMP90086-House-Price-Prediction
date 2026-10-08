@@ -1,26 +1,26 @@
-# 实验审查记录
+# Experiment review record
 
-2026-10-08，按官方PDF的正确方法、设计理由、实验比较、评价与错误分析要求核对。本记录为实现后的审查和证据检查，不冒称队友或真实外部第三方已审核，不保证评分。
+Reviewed against the official PDF's method correctness, justification, comparison, evaluation and error-analysis requirements. This is implementation/artifact review, not an independent teammate review or a guarantee of marks.
 
-| 检查项 | 证据 | 结论 |
+| Check | Evidence | Result and limits |
 |---|---|---|
-| 输入完整及顺序 | check-only；特征/ID/folds/Ridge OOF逐项核对 | 通过 |
-| 外层与内层重复分组 | 原folds及新inner_assignments.csv；verify_run.py重核 | 通过 |
-| 学习型预处理限于训练数据 | 每个模型的scaler样本数/均值、目标均值/标准差与训练折独立重算 | 通过 |
-| 选参/轮数不用外层标签 | 实现代码；内层曲线重算最佳值与中位轮数；外层重训曲线无验证评价 | 通过 |
-| 预先固定实验与种子 | 首轮PROTOCOL及config；正则区间修订协议及独立配置；主90086及另两种子完整报告 | 通过；明确记录观察首轮结果后的协议修订 |
-| 原价评价及比较公平性 | 共同特征/folds；所有OOF和逐折分数重算 | 通过；搜索预算不同，报告明确说明 |
-| 真实结果及有限值 | summary/OOF/15份checkpoint逐项重核 | 通过；MLP无改进如实记录 |
-| 实际复现 | 四项协议测试；15模型加载预测；第0折主种子重训 | 通过；另有扩展网格全五折重跑与首轮15份预测完全一致的检查，不宣称第二次相同协议的全实验复现 |
-| 原成果保护 | 源哈希在运行前后相同；Git无原文件修改 | 通过 |
-| 禁止资源与测试边界 | 主实验只读train特征/标签；模型为随机初始化MLP；未读test特征 | 通过本实验代码审查；不替代历史预训练来源独立复核 |
-| 稳定性 | 三个种子OOF，固定选参 | 通过条件稳定性检查；不覆盖分折或重新调参变化 |
-| 定量误差与真实验证案例 | price_band_metrics、paired_errors、排序case CSV、实际图片查看 | 完成；未对图像条件作全数据独立标注，解释受限 |
-| 文件与执行说明 | 独立README、锁定依赖、输入/代码哈希、模型哈希、日志 | 完成；特征和权重按仓库规则本地保存 |
-| 结论不夸大 | 检查正则扩展后选中内部值，记录轮数转移、预算差异、方法开发观察和bootstrap限制 | 完成；只支持当前ResNet配置下Ridge更优 |
+| Input completeness/order | Input validation; features, IDs, folds and Ridge OOF | Passed |
+| Outer/inner duplicate boundaries | Fixed folds and inner_assignments.csv; verifier | Passed |
+| Training-only preprocessing | Each checkpoint's scaler count/mean and target mean/SD recalculated from training data | Passed |
+| Selection without outer labels | Inner curves, best scores and median epochs independently recalculated; no validation scoring during outer refits | Passed |
+| Configuration/seeds | Initial protocol/config and explicit amendment; all three seeds reported | Passed; amendment followed observation of initial outer scores |
+| Original-unit evaluation/fairness | Shared features/folds; OOF/fold scores recalculated | Passed; tuning budgets differ |
+| Real finite predictions/results | Summary, OOF and 15 restored checkpoints | Passed; lack of improvement reported |
+| Actual reproduction | Four original protocol tests; 15 checkpoint predictions; fold-zero primary-seed refit | Passed; expanded-grid rerun also reproduces all three OOF vectors, but is not a second identical-protocol run |
+| Original artifact protection | Run-time source hashes and original numerical artifacts | Passed; later translations preserve exact historical sources separately |
+| Resource/test boundaries | Randomly initialized MLP reads only training features/labels | Passed for this experiment; original weight provenance is not independently established |
+| Stability | Three seeds with fixed selected configurations | Completed; excludes changed folds/full retuning |
+| Error analysis | Price-band/paired statistics and deterministically ranked validation images | Completed; no dataset-wide image-condition annotation |
+| Reproduction files | README, dependencies, input/code/model hashes and logs | Completed; feature/model files shared separately |
+| Conclusion scope | Interior alpha after expansion; epoch-transfer, search-budget, development and bootstrap limitations | Supports Ridge over these tested MLP configurations only |
 
-实际核对输出见 results/resnet_mlp/run_20261008_regularization_check/verification.json；首轮验证记录另行保留。此次新增文件不修改共享README、requirements、PROJECT_STATUS或原实验；分工不变。
+Saved numerical/model checks are in results/resnet_mlp/run_20261008_regularization_check/verification.json; initial checks are retained. English-document/provenance checks are saved separately rather than replacing historical logs. Six tests now pass: the four original protocol tests plus editable-document and corrupted-snapshot tests; no experiment models were retrained for this revision. Current source text may evolve; exact historical snapshots must still match the recorded hashes.
 
-队友对18对重复候选的独立视觉复核仍未完成。用户已确认课程允许AI，本次按其授权使用，辅助记录保留在协议中。LMS最新更新及完整竞赛规则仍未提供，不能核实未见规则，也没有替成员接受规则或提交。
+Yijie's independent review of the 18 duplicate pairs remains outstanding. AI use is authorized by the user's confirmation and recorded in the protocol. LMS updates/full competition rules were not supplied. No competition rules were accepted and no course submission was made on the members' behalf.
 
-最终IEEE报告页数、最终训练/测试预测、Kaggle/Canvas、自评互评属于后续交付，不在本实验完成状态内。没有可用依据来断言存在或满足未公布的“隐形要求”。
+Final IEEE page compliance, full-data fitting, test predictions, Kaggle/Canvas and individual assessments are separate unfinished deliverables. No evidence establishes unpublished requirements. This file is a supporting audit note, not an additional official submission requirement.

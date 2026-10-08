@@ -190,6 +190,7 @@ def main():
     parser.add_argument('--output', type=Path, default=ROOT/'results/resnet_mlp/run_20261008')
     parser.add_argument('--check-only', action='store_true')
     args = parser.parse_args()
+    args.config = args.config.resolve()
     config = json.loads(args.config.read_text())
     if config['evaluation_seeds'][0] != config['tuning_seed'] or len(set(config['evaluation_seeds'])) != 3:
         raise ValueError('Expected tuning seed followed by three distinct evaluation seeds')
@@ -208,11 +209,18 @@ def main():
     log.setLevel(logging.INFO)
     log.addHandler(logging.StreamHandler(sys.stdout))
     log.addHandler(logging.FileHandler(out/'run.log'))
-    sources = [ROOT/'mlp_regression.py', args.config, DEFAULT_CONFIG.parent/'PROTOCOL.md',
+    sources = [ROOT/'mlp_regression.py', args.config, DEFAULT_CONFIG.parent/'provenance.py',
                ROOT/'results/folds.csv', ROOT/'results/resnet50_train_ids.csv',
                ROOT/'results/resnet50_train.npy', ROOT/'results/ridge_oof.csv',
                ROOT/'results/ridge_fold_results.csv', ROOT/'results/ridge_summary.json']
+    protocol = DEFAULT_CONFIG.parent/'PROTOCOL.md'
+    if protocol.exists():
+        sources.append(protocol)
     hashes = {str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else p.name: sha256(p) for p in sources}
+    from experiments.resnet_mlp.provenance import save_sources
+    editable_sources = {str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else p.name: p
+                        for p in sources if not p.is_relative_to(ROOT/'results')}
+    save_sources(out/'historical_sources.json', editable_sources, hashes)
     started = time.perf_counter()
     metadata = {'started_at':datetime.now(ZoneInfo('Australia/Melbourne')).isoformat(),
                 'python':sys.version, 'platform':platform.platform(), 'machine':platform.machine(),

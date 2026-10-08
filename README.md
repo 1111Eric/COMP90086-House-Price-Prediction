@@ -10,4 +10,4 @@ Raw data, images (including duplicate_review.jpg), archives, cached NPY/NPZ feat
 
 Small result CSV/JSON files, including folds and image ID mappings, remain tracked. The original handover verification JSON describes the full local handover snapshot, not the contents of a Git clone.
 
-Course AI assistance permission remains unconfirmed. Do not treat repository synchronization as confirmation of that permission. No new experiments or external course submissions were performed during synchronization.
+The user confirmed AI assistance permission on 2026-10-08. The ResNet Ridge/MLP comparison is completed and documented in [its experiment README](house_project/experiments/resnet_mlp/README.md). Final disclosure follows course requirements. No Kaggle or Canvas submission has been performed.

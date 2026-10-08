@@ -1,20 +1,22 @@
-# Ridge 与小型 MLP 的真实比较结果
+# Initial results: Ridge versus a small MLP
 
-实验日期：2026-10-08。输入：固定8000训练样本、冻结ResNet-50 IMAGENET1K_V2的2048维特征。主要评价：原始千美元价格的OOF MSE，单位(千美元)^2。原标签、特征、五折和Ridge文件未改动，不使用测试特征或标签。
+Experiment date: 2026-10-08. Inputs are 8,000 fixed training samples and frozen 2,048-dimensional ResNet50 IMAGENET1K_V2 features. The primary metric is OOF MSE in original price units, (thousand USD)^2. Original labels, features, folds and Ridge results are unchanged. Test features and labels are not used.
 
-## 主要结果
+This note describes the initial four-candidate run in run_20261008/. The later expanded-grid results are reported separately in EXPERIMENT_REPORT.md. This is an English translation of the initial research account, not a final IEEE report.
 
-| 方法 / 种子 | OOF MSE | 外层五折MSE样本标准差 |
+## Main results
+
+| Method / seed | OOF MSE | Sample SD of five fold MSE values |
 |---|---:|---:|
-| 均值基线（已有结果） | 156686.944041 | 2438.235801 |
-| Ridge（已有嵌套评价） | 119566.596431 | 3455.902964 |
-| MLP，90086（预先指定主结果） | 122824.027421 | 3928.675026 |
-| MLP，90087 | 124232.266272 | 4622.390664 |
-| MLP，90088 | 124752.165939 | 4054.029662 |
+| Mean baseline, existing result | 156686.944041 | 2438.235801 |
+| Ridge, existing nested evaluation | 119566.596431 | 3455.902964 |
+| MLP, 90086, prespecified primary result | 122824.027421 | 3928.675026 |
+| MLP, 90087 | 124232.266272 | 4622.390664 |
+| MLP, 90088 | 124752.165939 | 4054.029662 |
 
-MLP主结果比Ridge差3257.430990，MSE增加2.7244%；三个种子均比Ridge差，均值123936.153210、种子间样本标准差997.592975。没有挑选最佳种子或把种子均值预测作为新集成模型。MLP相对均值基线仍有改善，但这不支持替换Ridge。
+Primary MLP MSE exceeds Ridge by 3257.430990, or 2.7244%. All three seeds are worse; their mean MSE is 123936.153210 and sample SD is 997.592975. No best seed is selected and averaged seed predictions are not evaluated as an ensemble. MLP improves on the mean baseline but does not justify replacing Ridge.
 
-| 外层折 | 选中隐藏宽度 | alpha | 固定重训轮数 | Ridge MSE | MLP主种子MSE |
+| Outer fold | Selected width | Alpha | Refit epochs | Ridge MSE | Primary MLP MSE |
 |---|---:|---:|---:|---:|---:|
 | 0 | 32 | 100 | 7 | 123615.812274 | 125455.752998 |
 | 1 | 64 | 100 | 4 | 118271.928839 | 123690.718200 |
@@ -22,62 +24,62 @@ MLP主结果比Ridge差3257.430990，MSE增加2.7244%；三个种子均比Ridge�
 | 3 | 32 | 100 | 7 | 115465.745999 | 119525.885418 |
 | 4 | 32 | 100 | 5 | 117792.554332 | 118078.299764 |
 
-主种子在五折均未优于Ridge。按重复组bootstrap现有配对OOF平方误差，MLP−Ridge的描述性95%区间为[2002.972222,4528.879382]，46.3625%的图片上MLP误差较小。这个区间不含模型重训、划分改变或交叉验证训练集重叠的影响，不能作为完整泛化显著性检验。
+Primary MLP is worse in all five folds. Duplicate-group bootstrap of existing paired OOF errors gives a descriptive 95% interval of [2002.972222, 4528.879382] for MLP-minus-Ridge MSE. MLP has smaller squared error on 46.3625% of images. The interval excludes retraining, changed splits and overlapping CV training sets; it is not a complete generalization-significance test.
 
-## 方法与设计理由
+## Method and rationale
 
-Ridge是标准化冻结特征上的正则线性回归；MLP为一层ReLU（32或64单元）和线性输出，参数量分别65601/131201。相比线性模型，非线性可表达视觉特征之间的组合关系；但参数数目超过训练样本数量，需限制容量、正则化及验证内选择训练轮数。
+Ridge is regularized linear regression on standardized frozen features. The MLP has one ReLU hidden layer of 32 or 64 units and a linear output, with 65,601 or 131,201 parameters. Nonlinearity can express combinations of visual features, but parameter counts exceed sample count, motivating restricted capacity, regularization and training-duration selection within validation.
 
-输入StandardScaler仅拟合当前训练部分。MLP额外用训练价格均值/标准差进行可逆标准化，以改善Adam数值条件；不改变原价平方损失的最优预测目标，预测逆变换后计算原价MSE。没有对数价格、额外特征、数据增强或输出裁剪。
+StandardScaler is fitted only on each training partition. The MLP also reversibly standardizes targets using training mean/SD to improve Adam's numerical conditioning. Predictions are inverse-transformed for original-unit MSE. No logarithmic targets, additional features, augmentation or clipping are used. Training in standardized units remains a squared-error objective; regularization and optimization differ from Ridge, so this is a practical regressor comparison rather than an isolation of nonlinearity alone.
 
-每个外层训练集6400样本，GroupKFold(3)保持重复组不跨内层。内层搜索宽度32/64及alpha1/100；Adam学习率0.001、batch128、最多160轮，验证MSE连续20轮未改善停止。内层用于选择配置及最佳轮数，外层标签不参与任何选择。配置采用三个内层最佳MSE的样本加权平均，重训轮数为对应最佳轮数中位数；在全部外层训练数据从头拟合至该轮数，再评价外层1600样本。
+Each outer training set contains 6,400 samples. Three-fold GroupKFold prevents duplicate groups from crossing inner partitions. Search widths 32/64 and alpha 1/100, using Adam with learning rate 0.001, batch size 128, at most 160 epochs and patience 20 without validation-MSE improvement. Inner scores select configuration and best epochs; outer labels do not select the model. Choose configuration by the sample-weighted mean of three inner best scores, then refit all outer training data for their median best epoch count before scoring 1,600 held-out samples.
 
-该轮数转移是可复现的启发式；内层与外层训练集大小不同，不能保证外层最佳训练轮数。内层最优MSE经过重复选择，不能当作独立泛化成绩。Ridge和MLP的内层搜索数量与优化方式不同，因此不是计算预算相同的比较。
+Epoch transfer is a reproducible heuristic, not a guarantee of the optimal duration on a larger training set. Inner minima are selected scores, not independent generalization estimates. Ridge and MLP have different optimization and search budgets.
 
-## 正则化与优化观察
+## Regularization and optimization
 
-四种配置的内层最佳MSE在五个外层折上的平均：
+Mean inner best MSE across five outer partitions:
 
-| 隐藏宽度 | alpha | 内层MSE均值（选参用，非独立评价） |
+| Width | Alpha | Mean inner MSE, for selection only |
 |---|---:|---:|
 | 32 | 1 | 170265.751706 |
 | 32 | 100 | 121517.291924 |
 | 64 | 1 | 144077.162665 |
 | 64 | 100 | 122176.181992 |
 
-强正则在同一宽度下明显优于弱正则；这个受控比较支持正则强度对当前MLP很重要。它与高维特征下弱正则泛化不佳的解释一致，但没有单独证明因果机制。逐轮训练objective包含L2惩罚，不直接等同于原价训练MSE。
+At a fixed width, alpha=100 outperforms weaker tested regularization. This supports the importance of regularization in this setup and is consistent with weakly regularized high-dimensional models generalizing poorly; it does not establish the causal mechanism. Logged training objectives include L2 penalties and are not original-unit training MSE.
 
-全部60个内层运行均未达到160轮上限，最佳轮数5折重训为4–8。所有折均选择最大的已测试alpha=100，因此本次搜索未定位正则最优值；没有根据外层结果事后扩大范围。将来若开展新的预先定义实验，可在内层测试更宽的正则区间及学习率。本结果不能证明所有MLP或所有非线性回归器都不如Ridge。
+None of the 60 inner fits reaches the 160-epoch limit. Refit durations are 4–8 epochs. All folds select the largest tested alpha, 100, so the initial search has not located a regularization optimum. A broader inner grid and learning-rate study could be considered in a separately documented experiment. This result does not show that all MLPs or nonlinear regressors are inferior to Ridge.
 
-## 定量错误分析
+## Quantitative error analysis
 
-以下使用主种子和相同OOF样本。偏差定义为预测−真实价格，正为高估、负为低估。
+Primary-seed predictions use the same OOF samples. Bias is prediction minus true price: positive denotes overestimation.
 
-| 真实价格区间（千美元） | 样本数 | Ridge MSE | MLP MSE | Ridge偏差 | MLP偏差 |
+| True price band, thousand USD | N | Ridge MSE | MLP MSE | Ridge bias | MLP bias |
 |---|---:|---:|---:|---:|---:|
 | <400 | 1685 | 109879.690069 | 122757.907965 | +294.175636 | +326.078283 |
 | 400–<700 | 3031 | 44417.361979 | 40614.084924 | +127.139735 | +142.034248 |
 | 700–<1000 | 2005 | 35384.525127 | 26273.549267 | −63.230568 | −68.734340 |
-| ≥1000 | 1279 | 442385.063835 | 469089.434530 | −590.974809 | −619.799630 |
+| >=1000 | 1279 | 442385.063835 | 469089.434530 | −590.974809 | −619.799630 |
 
-MLP改善中间价格区间，但低价房高估和高价房低估加重，抵消中间区间收益。≥1000的样本占15.99%，贡献MLP总平方误差61.06%（Ridge59.15%），说明高价尾部是当前主要误差来源。
+MLP improves middle-price bands but worsens overestimation at low prices and underestimation at high prices. The >=1000 band represents 15.99% of samples and contributes 61.06% of MLP squared error, versus 59.15% for Ridge, identifying the high-price tail as a major error source.
 
-真实价格样本标准差395.86，Ridge预测187.87，MLP预测149.14；结合价格分段偏差，当前模型预测集中于中间区间。正则化和有限视觉信息可能共同造成这种收缩，不能仅从统计结果将原因归结为某一因素。Ridge原OOF存在负预测，MLP本次最小预测50.85；本比较没有事后裁剪Ridge或改变原分数。
+True-price sample SD is 395.86, versus 187.87 for Ridge predictions and 149.14 for MLP. Together with band bias, this indicates concentration around middle prices. Regularization and limited visual information may contribute; the statistics do not identify a single cause. Original Ridge OOF predictions include negative values; MLP's minimum is 50.85. No retrospective clipping or score changes were applied.
 
-## 验证图像案例与解释边界
+## Validation-image cases and interpretation limits
 
-error_cases.csv按误差及模型差异确定性排序，每类6张，不手工挑选有利案例。实际查看了最大MLP误差、最大改进和最大退步的面板。
+error_cases.csv ranks examples deterministically by error or model difference, six per category, rather than selecting favorable cases manually. Largest-error, improvement and deterioration panels were actually inspected.
 
-- 2138.jpg（折2）：真实1995.0，Ridge381.7、MLP551.6；画面为木质外墙、单层体量的房屋。MLP虽改善预测，仍有巨大低估，单凭可见外观不能判定该真实价格是否合理或由什么因素造成。
-- 4214.jpg（折4）：真实1999.0，Ridge591.1、MLP578.6；近距离入口/局部建筑画面，有限视野不能直接提供房屋总面积等完整信息。
-- 935.jpg（折1）：真实1995.0，Ridge1074.3、MLP772.3；航拍中可见建筑、草地和泳池，是最大退步案例之一。不能据此认定泳池的价格因果效应。
-- 2581.jpg（折0）：真实240.0，Ridge1287.8、MLP789.6；MLP缓解高估但仍明显高估，外观图像与售价之间存在较大不确定性。
-- 6974.jpg（折0）：真实1600.0，Ridge301.1、MLP659.4；主要是带红色边界标注的土地航拍，建筑外观信息很少。模型对这种图像可能缺少适合的表示，但尚未对整个数据集的“土地/航拍”类别进行独立标注评价。
+- 2138.jpg, fold 2: true 1995.0, Ridge 381.7, MLP 551.6. The image shows a house with wooden exterior walls and a single-story appearance. MLP improves the estimate but still severely underestimates; visible appearance cannot establish whether the price is reasonable or its cause.
+- 4214.jpg, fold 4: true 1999.0, Ridge 591.1, MLP 578.6. A close entrance/partial-building view provides limited evidence of total floor area.
+- 935.jpg, fold 1: true 1995.0, Ridge 1074.3, MLP 772.3. The aerial view includes buildings, lawn and a pool and is a major deterioration case. It does not demonstrate a causal pool-price effect.
+- 2581.jpg, fold 0: true 240.0, Ridge 1287.8, MLP 789.6. MLP reduces but does not resolve overestimation, illustrating uncertainty between exterior appearance and price.
+- 6974.jpg, fold 0: true 1600.0, Ridge 301.1, MLP 659.4. The image primarily shows land with a red boundary annotation and little exterior-building information. Representation mismatch is plausible, but land/aerial categories have not been independently annotated and evaluated across the dataset.
 
-这些观察是局部证据。没有按图片条件给出全数据分类准确统计，因此不声称已证明航拍、照明或遮挡导致整体误差。单张图片也未提供成交时间、精确地理位置、室内情况、地块法律信息等价格因素；没有补充禁止的原SoCal元数据来验证解释。
+These are local observations, not dataset-wide condition-effect estimates. There is no evidence that aerial views, lighting or occlusion causally explain aggregate errors. Individual photos do not supply transaction timing, precise location, interior condition or land/legal details. Prohibited original SoCal metadata was not added to test these explanations.
 
-## 运行与结论
+## Execution and conclusion
 
-60个内层模型、15个外层模型实测总65.918992秒；单线程CPU，macOS arm64，Python3.13，版本见environment.json。耗时包含模型拟合、结果保存与配对分析，不含依赖安装/绘图；未测量峰值内存。三个种子分析以同一调参结果为条件，未重复外层划分或整个调参流程。
+The initial run fitted 60 inner and 15 outer models in 65.918992 seconds, using one CPU thread on macOS arm64, Python 3.13; package versions are in environment.json. Times include fitting, saving and paired analysis but exclude installation/plotting. Peak memory was not measured. Seed stability conditions on fixed selected configurations, without changing outer splits or repeating the full tuning process for each seed.
 
-保留Ridge作为ResNet特征上的主回归器。本次研究贡献是公平、可追溯地检验非线性回归假设，并定位价格尾部和预测收缩问题，而非宣称改善排行榜。尚不能据此判断DINOv2特征上的MLP表现。没有全数据最终模型、测试预测或Kaggle提交。
+Retain Ridge as the primary regressor on these ResNet features. The contribution is a traceable comparison of the nonlinear-regression hypothesis and evidence of price-tail and prediction-concentration limitations, not a claimed leaderboard improvement. This does not establish MLP behavior on DINOv2 features. No final full-data model, test-price predictions or Kaggle submission was completed.

@@ -1,23 +1,25 @@
-# 数据检查与均值基线
+# Data audit and mean-price baseline
 
-已解码全部 11000 张图片；坏图 0。训练价格均为有限正数。
+The original audit decoded all 11,000 images and reported zero corrupt images. All training prices are finite and positive. There are 8,000 training images and 3,000 test images. Training prices have mean 720.648, median 639.9 and range 195–2000, in thousand USD.
 
-训练图片 8000，测试图片 3000。均值 720.648 千美元，中位数 639.9 千美元，范围 195–2000 千美元。
+Decoded-pixel SHA-256 identifies exact duplicates. A 63-bit non-DC DCT perceptual hash with Hamming distance at most four screens near duplicates. There are 18 candidate pairs, including six exact pairs and 11 cross-split pairs. The original visual review identified identical photographs or minor variants; Yijie's independent review is still outstanding. The screening does not guarantee detection of different views of the same property.
 
-使用文件解码后像素 SHA256 检查完全重复，63-bit DCT pHash（距离不超过4）筛查近似重复。发现18对候选，其中6对完全重复，11对跨训练/测试。所有候选已视觉复核为同一照片或轻微变体。该检测不保证发现所有不同视角的同一房屋。
+The training data contains 7,995 duplicate groups. Price-decile stratification and group-aware splitting produce five fixed folds of 1,600 images. Grouping prevents detected training duplicates from crossing validation folds. Cross-split matches are not used to copy test prices. Original labels are retained even when duplicate photographs have different prices.
 
-训练集重复合并为7995组，以价格十分位作为平衡标签建立固定五折，每折1600张。分组仅用于避免验证泄漏，不使用跨集匹配复制测试价格。
+The mean baseline uses the other four folds' mean for each validation fold. Overall OOF MSE is 156686.944041; the sample standard deviation of fold MSE is 2438.235801. MSE units are (thousand USD)^2.
 
-均值基线整体OOF MSE：156686.944041；各折MSE样本标准差：2438.235801。MSE单位：(千美元)^2。各折预测使用另外四折的均值。
-
-重复照片可以对应不同价格，原标签保留；这应作为图像房价预测局限的分析线索，不擅自改标。
-
-Yijie复核：检查18对候选图；确认folds.csv中同组同折；独立计算均值OOF MSE；运行README中的命令。
+Independent review should inspect all 18 candidate pairs, check group/fold consistency and feature ID order, independently recalculate OOF MSE, and follow the documented verification commands.
 
 ## ResNet-50 + Ridge
 
-已提取8000张训练图片和3000张测试图片的2048维float32特征。官方IMAGENET1K_V2权重和预处理。五折外层验证，内部三折分组调参；StandardScaler仅拟合内部训练数据。alpha候选为1、10、100、1000、10000、100000、1000000。
+Frozen ResNet-50 IMAGENET1K_V2 features and official preprocessing produced float32 arrays with 2,048 dimensions for all 8,000 training and 3,000 test images. Ridge uses five outer folds and three group-aware inner folds. StandardScaler is fitted within the inner training partitions through a Pipeline. The alpha candidates are 1, 10, 100, 1000, 10000, 100000 and 1000000.
 
-整体OOF MSE：119566.596431；相比均值基线降低23.69%。各折MSE标准差3455.902964。结果仅为验证成绩，不是Kaggle成绩。
+OOF MSE is 119566.596431, a 23.69% reduction from the mean baseline. The sample standard deviation of fold MSE is 3455.902964. These are validation results, not Kaggle scores.
 
-首轮搜索边界为10000，各折均选边界，因此扩展至1000000并重新评价。最终参数与分数见ridge_fold_results.csv。没有训练全数据最终模型或提交Kaggle。尚需Yijie独立复核和课程AI许可确认。
+The original report describes extending an initial alpha upper bound of 10000 to 1000000 because all folds selected the boundary. The initial search's complete logs were not supplied. Final parameters and scores are in ridge_fold_results.csv. No final full-data model or Kaggle submission has been completed.
+
+## Subsequent MLP comparison
+
+The completed ResNet-feature MLP comparison is documented in experiments/resnet_mlp/EXPERIMENT_REPORT.md. The primary seed's OOF MSE is 122824.027421, worse than Ridge by 2.7244%; both additional seeds are also worse. Expanding the regularization grid left all three seeds' OOF predictions unchanged.
+
+AI assistance was not confirmed in the initial handover. The user explicitly confirmed permission on 2026-10-08. The assistance record is retained in the experiment protocol; final disclosure should follow course requirements.

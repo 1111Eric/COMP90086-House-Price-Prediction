@@ -1,15 +1,17 @@
-# Zihao：MLP 比较交接状态
+# Zihao's MLP comparison handover
 
-2026-10-08，分支 zihao/resnet-mlp。
+Branch: zihao/resnet-mlp. Experiment date: 2026-10-08.
 
-已完成ResNet特征上的嵌套五折Ridge/MLP比较：首轮60个内层、15个外层模型；根据内层正则搜索触及上界，扩展为120个内层、15个外层模型。三个固定种子OOF及逐折结果、学习曲线、模型、环境、输入/代码哈希、运行日志、错误分析和审查记录均已保存。
+Completed: nested five-fold Ridge/MLP comparison on frozen ResNet features. Initial run: 60 inner/15 outer models. A documented inner-boundary review expanded the regularization grid: 120 inner/15 outer models. Three-seed OOF/fold scores, learning curves, checkpoints, environment, hashes, logs, error analysis and review records are saved.
 
-结论：Ridge MSE119566.596431；MLP主结果122824.027421，比Ridge差2.7244%；另两种子也较差。扩展后五折选参仍为alpha100，三个种子OOF与首轮完全一致。当前ResNet特征保留Ridge。
+Ridge MSE=119566.596431; primary MLP MSE=122824.027421, 2.7244% worse. Both additional seeds are worse. The expanded grid still selects alpha=100 in all folds, with exactly the same three OOF prediction vectors. Retain Ridge on the current ResNet features.
 
-核对：四项协议测试通过；全部15模型恢复预测一致；每个模型的训练标准化统计复核通过；第0折主种子从特征重训通过；原输入哈希未变。检查的范围和局限详见REVIEW.md，不把程序自查等同于Yijie独立复核。
+Four original protocol tests passed. All 15 checkpoints reproduce predictions, preprocessing statistics match their training partitions, and a primary-seed fold-zero refit reproduces predictions. Original run inputs were unchanged. Automated review does not replace Yijie's independent review.
 
-本分支只新增三个路径：house_project/mlp_regression.py、house_project/experiments/resnet_mlp/、house_project/results/resnet_mlp/。原README、依赖、状态文档、Ridge代码、folds、特征和既有评价结果不变；没有修改Yijie职责。模型、训练特征及本地图片面板被Git排除，另行私下共享或复现生成。
+The original implementation added mlp_regression.py, experiments/resnet_mlp/ and results/resnet_mlp/. The user subsequently requested English throughout, so shared documentation is now translated and updated. Numerical artifacts, responsibilities and original Ridge/audit training logic remain unchanged. Feature arrays, weights and image panels remain excluded from Git.
 
-Yijie接手：先独立复核原18对候选，再完成DINOv2+Ridge；可读取本实验选参/OOF/误差表比较，但不要覆盖原folds，也不要把未完成的DINOv2+MLP记为完成。若DINOv2成为最终特征，双方再决定是否补充对应MLP比较。
+Yijie: independently review the original 18 candidate pairs, then complete DINOv2+Ridge on the same folds. Use the saved comparison tables without overwriting folds. DINOv2+MLP is not completed; decide jointly whether it is justified if DINOv2 becomes the selected feature representation.
 
-Zihao后续：把真实方法与结果整合进最终报告；维护复现说明；参与最终模型/预测核对。最终模型、测试预测、报告PDF、Kaggle/Canvas及个人评价尚未完成，不属于本实验交付。
+Zihao: integrate genuine methods/results into the final report, maintain reproduction instructions and verify final model/predictions. Full-data fitting, test predictions, the final PDF, Kaggle/Canvas and individual assessments remain unfinished.
+
+Submission distinction: README is required; experiment and audit Markdown files are supporting notes. The separate IEEE PDF is still required. Historical source snapshots accompany the verifier so working documents can be edited without changing old experimental provenance.

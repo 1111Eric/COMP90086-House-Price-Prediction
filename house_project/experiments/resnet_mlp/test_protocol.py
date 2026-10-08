@@ -1,4 +1,7 @@
 """Checks for alignment, grouped splitting and reproducible train-only fitting."""
+import base64
+import json
+import hashlib
 import shutil
 import sys
 import tempfile
@@ -11,6 +14,7 @@ from threadpoolctl import threadpool_limits
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from mlp_regression import grouped_splits, scale_training, fit_fixed, predict, load_inputs, ROOT
+from provenance import save_sources, verify_sources
 
 
 class ProtocolTests(unittest.TestCase):
@@ -54,6 +58,32 @@ class ProtocolTests(unittest.TestCase):
             ids.iloc[::-1].to_csv(dest/'resnet50_train_ids.csv',index=False)
             with self.assertRaisesRegex(ValueError,'Feature IDs'):
                 load_inputs(dest)
+
+    def test_historical_source_survives_working_document_edits(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root/'protocol.md'
+            source.write_text('Original protocol')
+            expected = {'protocol.md': hashlib.sha256(source.read_bytes()).hexdigest()}
+            snapshot = root/'historical_sources.json'
+            save_sources(snapshot, {'protocol.md': source}, expected)
+            source.write_text('Translated and revised protocol')
+            source.unlink()
+            verify_sources(snapshot, expected)
+
+    def test_tampered_historical_source_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root/'protocol.md'
+            source.write_text('Original protocol')
+            expected = {'protocol.md': hashlib.sha256(source.read_bytes()).hexdigest()}
+            snapshot = root/'historical_sources.json'
+            save_sources(snapshot, {'protocol.md': source}, expected)
+            records = json.loads(snapshot.read_text())
+            records['sources']['protocol.md']['content'] = base64.b64encode(b'Altered').decode('ascii')
+            snapshot.write_text(json.dumps(records))
+            with self.assertRaisesRegex(ValueError, 'snapshot mismatch'):
+                verify_sources(snapshot, expected)
 
 
 if __name__ == '__main__':

@@ -12,6 +12,7 @@ from threadpoolctl import threadpool_limits
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from mlp_regression import ROOT, load_inputs, predict, sha256, fit_fixed
+from provenance import verify_sources
 
 
 def main():
@@ -27,8 +28,12 @@ def main():
     oof = pd.read_csv(run/'mlp_oof.csv')
     for col in ['imageid','fold','price']:
         np.testing.assert_array_equal(oof[col],folds[col])
-    for relative, expected in environment['input_and_code_sha256'].items():
-        assert sha256(ROOT/relative) == expected, relative
+    recorded = environment['input_and_code_sha256']
+    historical = {k:v for k,v in recorded.items() if not k.startswith('results/')}
+    verify_sources(run/'historical_sources.json', historical)
+    for relative, expected in recorded.items():
+        if relative.startswith('results/'):
+            assert sha256(ROOT/relative) == expected, relative
     inner = pd.read_csv(run/'inner_assignments.csv')
     assert len(inner)==32000
     for outer in range(5):

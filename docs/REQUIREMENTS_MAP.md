@@ -1,26 +1,36 @@
-# 官方要求与已有证据映射
+# Official requirements and evidence mapping
 
-2026-10-07：完整阅读 COMP90086_2026_Project.pdf（5 页）及 COMP90086_project_plan.docx。DOCX 是已填写的模板，含双方姓名、签名文字和日期；不等于已经核实 LMS 提交回执。未找到单独空白模板、LMS 更新、竞赛完整规则或 AI 使用规定。
+Sources reviewed: COMP90086_2026_Project.pdf (five pages) and the completed COMP90086_project_plan.docx. The completed template contains both members' names, signature text and dates; it is not an LMS submission receipt. A separate blank template, LMS updates and full competition rules were not supplied. Status below incorporates the completed ResNet MLP comparison.
 
-| 官方项目 / 来源 | 应交证据 | 当前状态 |
+| Requirement / PDF source | Required evidence | Current status |
 |---|---|---|
-| Project Plan 2 分（PDF p4，due 4 Oct） | 分工、日期、双方同意的计划 | DOCX 存在；用户称已提交，未核实回执 |
-| 表达与组织 5 分（p3–4） | IEEE conference PDF，正文 ≤4 页 A4，参考文献可至第5页 | 最终报告未完成 |
-| 方法及理由 10 分（p1、p3–4） | 自己的方法、正确实现、CV 原理与设计理由 | 均值及 ResNet+Ridge 代码/结果存在；未完整复现 |
-| 实验、评价及错误分析 10 分（p3–4） | 公平比较、实验过程、评价、解释、未来改进 | 已有嵌套五折结果；DINOv2/MLP、稳定性及正式错误分析待完成 |
-| Kaggle 3 分（p2、p4） | 自己模型的测试预测；较简单基线有合理提升 | 未提交；OOF 提升不能证明 Kaggle 得分 |
-| 数据与指标（p2） | 价格千美元，MSE；imageid,price 两列 | 核实原始 sample_solution.csv 两列；最终预测未生成 |
-| 禁止资源（p2） | 不用本任务/数据集预训练、不补充 SoCal 图像/元数据、不用预训练 MLLMs、不训练测试集或查询标签 | 现代码为 ImageNet 特征+训练集回归；权重来源记录未含校验值，无法据此全面证明资源历史 |
-| 账户与队伍（p2–3） | 学生邮箱 Register with email；队名仅双方学号；Canvas 组注册 | 未核实；Yijie 学号1393738，Zihao 学号缺失 |
-| Canvas 代码包（p3） | 模型代码、测试预测、README、复现必需文件，排除提供图片 | 尚未形成最终提交包 |
-| 截止（p1） | 25 Oct 2026 11:59pm | PDF 未注明时区，需 LMS 确认 |
-| 原创及竞赛限制（p5） | 自己模型预测、遵守竞赛规则和每日提交上限 | 无外部提交；具体每日限额缺规则材料 |
-| 个人评价（p4） | 双方自评与互评 | 待完成 |
+| Project plan: 2 marks, due 4 Oct (p4) | Agreed responsibilities and estimated dates | DOCX exists; submission reported by user, receipt not checked |
+| Writing and organization: 5 marks (p3–4) | IEEE conference PDF, at most four A4 content pages; references may extend to page five | Final report not completed |
+| Method and justification: 10 marks (p1, p3–4) | Original method, correct implementation and CV-based design rationale | Mean, ResNet+Ridge and ResNet+MLP implemented; original full extraction/Ridge workflow not independently rerun |
+| Experiments and evaluation: 10 marks (p3–4) | Comparative evaluation, error analysis and supported conclusions | Nested Ridge/MLP comparison, conditional seed stability and validation error analysis completed; DINOv2 and final integrated evaluation unfinished |
+| Kaggle: 3 marks (p2, p4) | Predictions from the team's own model, reasonably above a simple baseline | No submission; OOF gains do not establish Kaggle marks |
+| Data and metric (p2) | Prices in thousand USD; MSE; imageid and price columns | Original sample_solution.csv format checked; final predictions not generated |
+| Prohibited resources (p2) | No task/dataset-pretrained models, additional original SoCal data, pretrained MLLMs, test training or label lookup | ImageNet feature record and training-only regression code inspected; historical weight checksum unavailable |
+| Accounts/team (p2–3) | Student-email registration, team name using only both student IDs, Canvas group registration | Not checked; Yijie's ID is 1393738; Zihao's ID not supplied |
+| Canvas code package (p3) | Model code, test predictions, README and reproduction files; exclude supplied images | Final package not assembled |
+| Deadline (p1) | 25 Oct 2026, 11:59 pm | PDF does not specify timezone; LMS confirmation needed |
+| Originality and competition limits (p5) | Own-model predictions and compliance with daily submission limit | No competition submission; numerical limit not supplied |
+| Individual assessments (p4) | Self-assessment and teammate assessment | Not completed |
 
-PDF p4 的叙述称报告为25分，但同页评分表为计划2+报告5+10+10+Kaggle3=30。报告三个分项实际合计25；应保留此表述差异，如 LMS 有修订以正式说明为准。
+The three report categories total 25 marks. Together with the two-mark plan and three-mark Kaggle component, the grading table totals 30. Preserve the distinction between these components; any official LMS clarification takes precedence.
 
-AI：PDF 的现成库/预训练特征许可不等于生成式 AI 辅助许可。缺少 AI 明确规定，需确认文件整理、代码审查/修改、实验设计、代码生成、报告编辑及相应声明范围。本次未开展新实验或代写最终报告。
+## AI assistance
 
-团队计划（不是额外老师强制要求）：同五折、嵌套调参、随机实验重复；DINOv2 对比、MLP、翻转平均、集成、对数价格；按验证结果选模。本次不执行。老师要求评价与错误分析，但未指定必须采用这些模型或五折。
+The PDF's permission to use libraries and pretrained features does not itself specify generative-AI policy. The user explicitly confirmed full AI permission on 2026-10-08 and authorized the MLP implementation and evaluation. The formal policy/disclosure text was not supplied. Keep the assistance record and follow the course's final disclosure requirements.
 
-本次审核建议（不是新增课程规定）：保存文件 SHA256 和核对 JSON；先独立复核再开展比较；复现应在副本中进行，避免覆盖已有证据。
+## Team choices and review recommendations
+
+Fixed group-aware five-fold validation, nested tuning, repeated stochastic runs, DINOv2, MLP, flip averaging, ensembles and log-price comparisons are team design choices, not additional prescribed models. The course requires evaluation and error analysis but does not mandate these particular methods or five-fold CV.
+
+Review recommendations include preserving run configurations, scores and historical source evidence, conducting teammate review, and avoiding overwriting previous runs. Historical hashes describe run-time files, not a requirement to freeze editable documents forever.
+
+## Which documents are submitted?
+
+The code package must include a README explaining how to run the code, model code, Kaggle-format test predictions and files necessary to reproduce the results. The separate final report must be an IEEE conference-style PDF within the page limit.
+
+experiments/resnet_mlp/EXPERIMENT_REPORT.md is a supporting experiment note; its relevant material should be integrated into the final report. REVIEW.md is an internal audit record, not a separately required submission. Neither substitutes for the final PDF. Protocols and historical snapshots support traceability and may accompany the code when required by its verification workflow; they do not create additional official deliverables or extra report pages.

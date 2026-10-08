@@ -1,22 +1,25 @@
-# ResNet-50 上的 Ridge 与小型 MLP：实验协议
+# Initial protocol: Ridge versus a small MLP on ResNet-50 features
 
-2026-10-08，运行前固定配置。假设：同样的冻结视觉特征中存在 Ridge 未表达的非线性价格关系；小型 MLP 可能降低原价 MSE，但高维、小样本下也可能过拟合。
+The configuration was fixed before the initial run on 2026-10-08. Hypothesis: frozen visual features may contain nonlinear price relationships that Ridge cannot express. A small MLP could reduce original-unit MSE, but high dimensionality and limited samples could also impair generalization.
 
-保持不变：原始标签、8000 张训练图像、2048维 ResNet-50 IMAGENET1K_V2缓存、图片顺序、固定重复组与五折、原始价格单位、外层训练/验证边界、三折分组内层验证。比较对象为现有嵌套 Ridge OOF；不重新提取特征，不使用测试特征或标签。
+Held constant: original labels, 8,000 training images, 2,048-dimensional ResNet50 IMAGENET1K_V2 caches, image order, detected duplicate groups, five outer folds, original price units and three group-aware inner folds. The reference is the existing nested Ridge OOF result. No features are re-extracted and no test features or labels are used.
 
-改变：线性 Ridge 换为一层 ReLU MLP、Adam优化；内层选择隐藏宽度32/64和正则alpha=1/100，以及训练轮数。学习率0.001、batch128、最多160轮、20轮未改善停止。MLP的输入标准化仅拟合当次训练数据，目标也仅用训练均值/标准差进行可逆标准化，用于优化数值稳定性；预测逆变换后在千美元单位下评价。没有对数变换、裁剪或价格修正。
+Changed: Ridge is replaced by a one-hidden-layer ReLU MLP trained with Adam. Inner candidates are widths 32/64 and alpha 1/100. Learning rate is 0.001, batch size 128, maximum 160 epochs and patience 20 epochs without improvement. Input scaling and reversible target standardization use only the current training partition. Predictions are inverse-transformed before MSE evaluation in thousand USD. No log transform, clipping or price correction is applied.
 
-对每个外层训练集，GroupKFold(3) 内层逐配置逐轮计算验证 MSE；内层标签用于选择超参数及最佳轮数，这些内层最优分数不能视为独立泛化估计。配置按三个内层最优 MSE 的样本加权平均选取；最终轮数采用对应最佳轮数的中位数。随后从头拟合全部外层训练样本至固定轮数，外层验证标签只用于最终评价。与 Ridge 内层相比，MLP 额外搜索训练轮数，搜索预算并不相同。
+For each outer training partition, GroupKFold(3) evaluates every configuration and epoch. Inner labels select hyperparameters and best epochs; these selected inner scores are not independent generalization estimates. Select the configuration by the sample-weighted average of the three inner best MSE values. Use their median best epoch count to refit from scratch on all outer training samples. Outer validation labels are used only for final scoring. MLP also searches epoch count, so its tuning budget differs from Ridge's.
 
-调参种子90086。外层配置/轮数固定后用90086、90087、90088分别训练，以检查初始化/批次顺序稳定性；不按外层结果挑选最佳种子。主要结果为预先固定90086的OOF MSE，另报三个种子均值、标准差及逐折结果。该稳定性分析以已选配置为条件，不能代表重复整个数据划分或调参流程。
+Tuning seed: 90086. After fixing each outer configuration/epoch count, refit with seeds 90086, 90087 and 90088 to assess initialization and batch-order stability. Do not select the best seed using outer scores. Primary result: seed 90086 OOF MSE; also report the three-seed mean/SD and fold scores. This is stability conditional on selected configurations, not repeated splitting or full retuning.
 
-配对分析：同一验证图片比较MLP和Ridge平方误差，并按真实验证价格区间汇总MSE/有符号偏差。以重复组为单位对现有OOF误差做2000次bootstrap，仅描述当前OOF上的误差差异，不是重新训练的不确定性估计，不用于声称因果或普遍优势。
+Compare paired squared errors on the same validation images and summarize MSE/signed bias by true price band. Bootstrap existing OOF errors 2,000 times by duplicate group. This describes the current paired predictions, not retraining uncertainty, causal effects or universal superiority.
 
-保存配置、输入及代码哈希、环境与硬件、内层划分、逐轮曲线、选参、三个种子OOF、逐折MSE、模型检查点、耗时、验证价格区间统计、代表性误差案例和图。已有源文件不覆盖；新输出目录必须为空。完成后按要求审查泄漏、公平性、复现和结论边界。
+Save configuration, input/code hashes, environment, inner assignments, learning curves, selections, OOF/fold scores, checkpoints, runtime, price-band statistics and deterministic error examples. Existing output directories must not be overwritten. Review leakage, fairness, reproduction and conclusion limits.
 
-依据：
-- https://scikit-learn.org/stable/modules/generated/sklearn.neural_network.MLPRegressor.html
-- https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GroupKFold.html
-- https://scikit-learn.org/stable/common_pitfalls.html
+References:
 
-课程许可：用户于2026-10-08明确确认完全允许AI辅助，并授权实现和运行此比较。本次辅助涉及代码、运行核对及实验说明；最终课程声明遵循正式要求。未伪装辅助来源。
+- [MLPRegressor documentation](https://scikit-learn.org/stable/modules/generated/sklearn.neural_network.MLPRegressor.html)
+- [GroupKFold documentation](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GroupKFold.html)
+- [Common pitfalls and data leakage](https://scikit-learn.org/stable/common_pitfalls.html)
+
+The user explicitly confirmed full AI permission and authorized implementation/evaluation on 2026-10-08. Assistance covered code, execution checks and experiment documentation. Final disclosure follows course requirements.
+
+This is an English translation. Exact original run-time source bytes are preserved in each run's historical_sources.json and checked against the original environment hashes; this editable translation is not presented as byte-identical to the original protocol.

@@ -1,6 +1,8 @@
 """Read-only checks of existing artifacts; standard library only, no training."""
 from pathlib import Path
 import array, ast, collections, csv, hashlib, io, json, math, struct, sys, zipfile
+from datetime import datetime
+from zoneinfo import ZoneInfo
 root = Path(__file__).resolve().parent
 
 def rows(source):
@@ -85,10 +87,10 @@ with zipfile.ZipFile(root.parent/'backups/COMP90086_phase1_results.zip') as z:
     for info in z.infolist():
         if info.is_dir(): continue
         p = root.parent/info.filename
-        if info.filename.startswith('house_project/results/') or p.name in ['DATA_REPORT.md','requirements.txt','environment_versions.json']:
+        if info.filename.startswith('house_project/results/'):
             assert sha(p) == hashlib.sha256(z.read(info)).hexdigest(), info.filename
             backup_matches.append(info.filename)
 for p in root.glob('*.py'):
     compile(p.read_text(), str(p), 'exec')
-result = {'check_date':'2026-10-07 Australia/Melbourne','data_archive_crc':'passed','backup_archive_crc':'passed','train_images':8000,'test_images':3000,'image_decode_check':'not repeated; prior audit records 11000 decoded, 0 corrupt','duplicate_candidates':len(pairs),'exact_pairs':sum(p['exact']=='True' for p in pairs),'cross_split_pairs':sum(p['split_a']!=p['split_b'] for p in pairs),'duplicate_groups':len(groups),'fold_counts':dict(collections.Counter(r['fold'] for r in folds)),'features':feature_info,'recomputed_oof_mse':scores,'improvement_percent':100*(1-scores['ridge']/scores['mean_baseline']),'backup_matching_files':backup_matches,'sample_solution_columns':list(sample[0]),'syntax_check':'passed','full_pipeline_execution':'not run; dependencies unavailable; no experiments authorized','sha256':{str(p.relative_to(root.parent)):sha(p) for p in sorted(root.parent.rglob('*')) if p.is_file() and p.name != 'handover_verification.json'}}
+result = {'check_date':datetime.now(ZoneInfo('Australia/Melbourne')).isoformat(),'data_archive_crc':'passed','backup_archive_crc':'passed','train_images':8000,'test_images':3000,'image_decode_check':'not repeated; prior audit records 11000 decoded, 0 corrupt','duplicate_candidates':len(pairs),'exact_pairs':sum(p['exact']=='True' for p in pairs),'cross_split_pairs':sum(p['split_a']!=p['split_b'] for p in pairs),'duplicate_groups':len(groups),'fold_counts':dict(collections.Counter(r['fold'] for r in folds)),'features':feature_info,'recomputed_oof_mse':scores,'improvement_percent':100*(1-scores['ridge']/scores['mean_baseline']),'backup_matching_files':backup_matches,'sample_solution_columns':list(sample[0]),'syntax_check':'passed','full_pipeline_execution':'not run by this read-only audit; see the separate MLP experiment verification','sha256':{str(p.relative_to(root.parent)):sha(p) for p in sorted(root.parent.rglob('*')) if p.is_file() and p.name != 'handover_verification.json' and not any(part.startswith('.venv') or part in {'.git','__pycache__','plot_cache'} for part in p.relative_to(root.parent).parts)}}
 print(json.dumps(result,indent=2,ensure_ascii=False))
