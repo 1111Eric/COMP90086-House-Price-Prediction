@@ -2,7 +2,7 @@
 
 Experiment date: 2026-10-08. Inputs are 8,000 fixed training samples and frozen 2,048-dimensional ResNet50 IMAGENET1K_V2 features. The primary metric is OOF MSE in original price units, (thousand USD)^2. Original labels, features, folds and Ridge results are unchanged. Test features and labels are not used.
 
-This note reports the expanded regularization check. INITIAL_RESULTS.md and run_20261008/ preserve the initial run. Expansion did not change selected models or any of the three OOF prediction vectors. This is a supporting note, not the final IEEE report PDF.
+This note reports the expanded regularization check. The initial run and its original protocol are retained in Git history and ../backups/cleanup_20261008.zip, relative to house_project. Expansion did not change selected models or any of the three OOF prediction vectors. This is a supporting note, not the final IEEE report PDF.
 
 ## Main results
 
@@ -91,3 +91,9 @@ These are local observations, not dataset-wide condition-effect estimates. There
 The expanded run fitted 120 inner and 15 outer models in 148.678132 seconds; the initial run fitted 60 inner and 15 outer models in 65.918992 seconds. Both used one CPU thread on macOS arm64, Python 3.13; package versions are in environment.json. Times include fitting, saving and paired analysis but exclude installation/plotting. Peak memory was not measured. Seed stability conditions on fixed selected configurations, without changing outer splits or repeating the full tuning process for each seed.
 
 Retain Ridge as the primary regressor on these ResNet features. The contribution is a traceable comparison of the nonlinear-regression hypothesis and evidence of price-tail and prediction-concentration limitations, not a claimed leaderboard improvement. This does not establish MLP behavior on DINOv2 features. No final full-data model, test-price predictions or Kaggle submission was completed.
+
+## Subsequent diagnostics
+
+After the comparison, read-only analysis found two negative Ridge OOF predictions and 14 below the training minimum. Clipping each held-out prediction to its own outer training fold's price range gives MSE 119488.698922, versus the unmodified 119566.596431. The reduction is about 0.0652%; this is a candidate postprocessing rule, not a replacement for the original score. Fold 1's training maximum is 1999.999; the other maxima are 2000, and all minima 195. Future test bounds must use training data only; observed training endpoints are not guaranteed bounds for future sale prices.
+
+An equal-weight average of Ridge and primary-seed MLP OOF predictions gives MSE 119635.754673. The other seed averages give 120277.778073 and120541.533372. These diagnostics do not support the tested equal-weight ensemble; they do not rule out every possible ensemble. No weights were tuned using these outer results.

@@ -44,7 +44,6 @@ def main():
     for ax in axes: ax.legend(frameon=False);ax.tick_params(axis='x',labelrotation=25)
     fig.savefig(run/'price_band_comparison.pdf');plt.close(fig)
     curves = pd.read_csv(run/'learning_curves.csv')
-    selection = pd.read_csv(run/'configuration_selection.csv')
     fig,axes = plt.subplots(1,2,figsize=(7,3),layout='constrained')
     for width in config['hidden_units']:
         for alpha in config['alpha']:

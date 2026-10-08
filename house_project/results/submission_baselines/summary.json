@@ -1,0 +1,25 @@
+{
+  "method": "frozen ResNet50 IMAGENET1K_V2 features + StandardScaler + Ridge",
+  "alpha": 10000.0,
+  "alpha_selection": "All five existing nested inner searches selected the same alpha",
+  "n_train": 8000,
+  "n_test": 3000,
+  "price_unit": "thousand USD",
+  "training_mean": 720.64832875,
+  "training_price_bounds": [
+    195.0,
+    2000.0
+  ],
+  "ridge_oof_mse_original": 119566.59643092183,
+  "ridge_oof_mse_training_fold_clipped": 119488.69892208048,
+  "test_prediction_range_raw": [
+    87.043701171875,
+    1578.46337890625
+  ],
+  "test_predictions_changed_by_clipping": 4,
+  "fit_and_export_seconds": 7.7835875829914585,
+  "checkpoint_roundtrip": "passed",
+  "csv_checks": "passed",
+  "kaggle_submission_performed": false,
+  "final_project_model_selected": false
+}

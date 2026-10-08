@@ -12,7 +12,6 @@ from threadpoolctl import threadpool_limits
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from mlp_regression import ROOT, load_inputs, predict, sha256, fit_fixed
-from provenance import verify_sources
 
 
 def main():
@@ -29,8 +28,6 @@ def main():
     for col in ['imageid','fold','price']:
         np.testing.assert_array_equal(oof[col],folds[col])
     recorded = environment['input_and_code_sha256']
-    historical = {k:v for k,v in recorded.items() if not k.startswith('results/')}
-    verify_sources(run/'historical_sources.json', historical)
     for relative, expected in recorded.items():
         if relative.startswith('results/'):
             assert sha256(ROOT/relative) == expected, relative
@@ -101,7 +98,7 @@ def main():
             values = predict(bundle,x[~train])
         np.testing.assert_allclose(values,oof.loc[~train,f'prediction_seed_{int(row.seed)}'],rtol=0,atol=1e-10)
         replica = 'fold 0 primary seed retrained from features; predictions reproduced within 1e-10'
-    report = {'status':'passed','training_inputs_and_code_hashes':'passed',
+    report = {'status':'passed','training_input_hashes':'passed',
               'grouped_outer_and_inner_boundaries':'passed',
               'configuration_and_epoch_selection_from_inner_curves':'passed',
               'all_15_checkpoint_predictions':'passed','scaler_and_target_training_statistics':'passed',

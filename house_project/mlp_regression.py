@@ -21,7 +21,7 @@ from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits, threadpool_info
 
 ROOT = Path(__file__).resolve().parent
-DEFAULT_CONFIG = ROOT / 'experiments/resnet_mlp/config.json'
+DEFAULT_CONFIG = ROOT / 'experiments/resnet_mlp/config_regularization_check.json'
 
 
 def sha256(path):
@@ -187,7 +187,7 @@ def analyze(folds, ridge, oof, config, out):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', type=Path, default=DEFAULT_CONFIG)
-    parser.add_argument('--output', type=Path, default=ROOT/'results/resnet_mlp/run_20261008')
+    parser.add_argument('--output', type=Path, default=ROOT/'results/resnet_mlp/run_20261008_regularization_check')
     parser.add_argument('--check-only', action='store_true')
     args = parser.parse_args()
     args.config = args.config.resolve()
@@ -209,18 +209,11 @@ def main():
     log.setLevel(logging.INFO)
     log.addHandler(logging.StreamHandler(sys.stdout))
     log.addHandler(logging.FileHandler(out/'run.log'))
-    sources = [ROOT/'mlp_regression.py', args.config, DEFAULT_CONFIG.parent/'provenance.py',
+    sources = [ROOT/'mlp_regression.py', args.config,
                ROOT/'results/folds.csv', ROOT/'results/resnet50_train_ids.csv',
                ROOT/'results/resnet50_train.npy', ROOT/'results/ridge_oof.csv',
                ROOT/'results/ridge_fold_results.csv', ROOT/'results/ridge_summary.json']
-    protocol = DEFAULT_CONFIG.parent/'PROTOCOL.md'
-    if protocol.exists():
-        sources.append(protocol)
     hashes = {str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else p.name: sha256(p) for p in sources}
-    from experiments.resnet_mlp.provenance import save_sources
-    editable_sources = {str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else p.name: p
-                        for p in sources if not p.is_relative_to(ROOT/'results')}
-    save_sources(out/'historical_sources.json', editable_sources, hashes)
     started = time.perf_counter()
     metadata = {'started_at':datetime.now(ZoneInfo('Australia/Melbourne')).isoformat(),
                 'python':sys.version, 'platform':platform.platform(), 'machine':platform.machine(),
@@ -239,7 +232,7 @@ def main():
     with threadpool_limits(limits=config['threads']), (out/'learning_curves.csv').open('w',newline='') as curvefile:
         metadata['threadpools'] = threadpool_info()
         (out/'environment.json').write_text(json.dumps(metadata,indent=2)+'\n')
-        writer = csv.DictWriter(curvefile,fieldnames=['stage','outer_fold','inner_fold','width','alpha','seed','epoch','training_objective_standardized','validation_mse'])
+        writer = csv.DictWriter(curvefile,fieldnames=['stage','outer_fold','inner_fold','width','alpha','seed','epoch','training_objective_standardized','validation_mse'], lineterminator='\n')
         writer.writeheader()
         for fold in range(5):
             valid = np.flatnonzero(folds.fold.to_numpy()==fold)

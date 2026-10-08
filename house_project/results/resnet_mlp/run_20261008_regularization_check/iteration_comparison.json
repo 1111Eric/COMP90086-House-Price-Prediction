@@ -1,6 +1,0 @@
-{
-  "first_and_expanded_grid_oof_identical": true,
-  "all_five_selected_alpha": 100.0,
-  "selected_alpha_is_interior_of_expanded_grid": true,
-  "comparison_scope": "All 8000 OOF rows and all three seed predictions; no selection between runs based on outer scores."
-}
