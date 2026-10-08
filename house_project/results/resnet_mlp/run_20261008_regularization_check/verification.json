@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "training_inputs_and_code_hashes": "passed",
+  "grouped_outer_and_inner_boundaries": "passed",
+  "configuration_and_epoch_selection_from_inner_curves": "passed",
+  "all_15_checkpoint_predictions": "passed",
+  "scaler_and_target_training_statistics": "passed",
+  "oof_and_fold_scores": "passed",
+  "outer_validation_used_only_for_final_scores": "passed",
+  "repeat_training_check": "fold 0 primary seed retrained from features; predictions reproduced within 1e-10",
+  "scope": "Artifact and implementation review, not an independent teammate review or course submission approval."
+}
