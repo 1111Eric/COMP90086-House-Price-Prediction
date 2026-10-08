@@ -70,7 +70,9 @@ Primary-seed predictions use the same OOF samples. Bias is prediction minus true
 
 MLP improves middle-price bands but worsens overestimation at low prices and underestimation at high prices. The >=1000 band represents 15.99% of samples and contributes 61.06% of MLP squared error, versus 59.15% for Ridge, identifying the high-price tail as a major error source.
 
-True-price sample SD is 395.86, versus 187.87 for Ridge predictions and 149.14 for MLP. Together with band bias, this indicates concentration around middle prices. Regularization and limited visual information may contribute; the statistics do not identify a single cause. Original Ridge OOF predictions include negative values; MLP's minimum is 50.85. No retrospective clipping or score changes were applied.
+True-price sample SD is 395.86, versus 187.87 for Ridge predictions and 149.14 for MLP. The price bands above condition on the true outcome, not on the predicted value. Their endpoint residuals and the smaller prediction variance do not by themselves establish miscalibration. With limited predictive information, squared-error predictors can concentrate around the mean, producing overestimation among low observed prices and underestimation among high observed prices even when predictions are reasonably calibrated. Limited information in the current image representation is a plausible interpretation; these statistics do not establish the cause or isolate a regularization effect.
+
+A descriptive least-squares regression of true price on Ridge OOF prediction gives slope 1.025898 and intercept -18.459812 thousand USD; mean prediction-minus-price is -0.198448. These are close to identity in an aggregate linear diagnostic, but do not establish nonlinear, subgroup or price-range calibration. This regression is diagnostic only and is not used to recalibrate predictions. Both models still have substantial individual prediction errors. Original Ridge OOF includes two negative predictions and 14 below 195; MLP's minimum is 50.85. The reported experiment uses original predictions without clipping or score changes.
 
 ## Validation-image cases and interpretation limits
 
