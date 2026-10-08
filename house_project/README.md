@@ -1,5 +1,11 @@
 # COMP90086 房价预测：已有成果与复现说明
 
+## 2026-10-08：DINOv2 实验完成
+
+新增 `dinov2_smoke.py`、`dinov2_extract.py` 和 `dinov2_ridge.py`。已缓存训练/测试图片的 768 维 CLS 特征，并沿用固定五折、内部三折分组调参和原价 MSE 完成 Ridge 评价。DINOv2 OOF MSE 为 **93953.761616**，较历史 ResNet50 OOF 低 **21.42%**；五折均选择 alpha=1000。
+
+完整运行步骤、实际环境版本和结果边界见 [DINOv2 实验说明](experiments/dinov2/README.md)。CSV/JSON 位于 `results/dinov2/`；NPY 特征、原数据、模型缓存和虚拟环境遵循仓库规则，不进入 Git。以下内容保留为 2026-10-07 的 ResNet 交接快照。
+
 本次（2026-10-07）只整理文件、修正数据路径、核对既有成果，不运行新实验。详见 PROJECT_STATUS.md 和 results/handover_verification.json。原 README 和原代码完整保存在 ../backups/COMP90086_phase1_results.zip。
 
 ## 目录与输入

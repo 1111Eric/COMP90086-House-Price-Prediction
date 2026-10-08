@@ -1,5 +1,13 @@
 # 项目交接状态
 
+## 2026-10-08：Yijie 的 DINOv2 任务完成
+
+已完成计划中的“Implement and cache DINOv2 features; evaluate Ridge regression using the same validation protocol.” 技术部分：三份DINOv2脚本、训练/测试特征缓存、图片ID和提取元数据，以及相同五折/内部三折协议下的Ridge OOF评价。
+
+OOF MSE=93953.761616；五折均选alpha=1000；较历史ResNet+Ridge降低21.42%。已有结果通过ID/分组/有限值/校验值检查；完整复现说明见 [experiments/dinov2/README.md](experiments/dinov2/README.md)。原计划中的MLP、翻转平均、集成、对数价格和错误分析仍为本分支之外的后续工作；组员的MLP工作位于其独立分支，未在此合并。DINOv3尚未开展。
+
+用户最新说明组队、注册、签署计划和均值基线Kaggle提交已完成；本次未读取LMS/Kaggle回执。最终模型、测试预测和最终报告不属于本次提交。下方保留2026-10-07的交接快照，其当时的待办/环境记录不代表上述任务的当前状态。
+
 更新：2026-10-07（Australia/Melbourne）。本次只核对已有成果、移动文件、修正两处输入路径、更新交接说明；没有新实验、特征提取、模型训练、队友任务或外部提交。AI 辅助范围尚未从课程材料确认，需双方取得明确规定；本次辅助内容如实保留在此。
 
 ## 已有工作与验收

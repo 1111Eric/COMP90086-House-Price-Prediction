@@ -1,0 +1,42 @@
+{
+  "verified_utc": "2026-10-08T06:26:53.311760+00:00",
+  "checks": {
+    "train": {
+      "shape": [
+        8000,
+        768
+      ],
+      "dtype": "float32",
+      "finite": true,
+      "ids_match": true,
+      "feature_sha256_matches": true
+    },
+    "test": {
+      "shape": [
+        3000,
+        768
+      ],
+      "dtype": "float32",
+      "finite": true,
+      "ids_match": true,
+      "feature_sha256_matches": true
+    }
+  },
+  "train_duplicate_groups": 7995,
+  "groups_stay_within_outer_fold": true,
+  "recomputed_oof_mse": 93953.76161564013,
+  "recomputed_fold_mse": [
+    95339.4116028097,
+    95018.80750094753,
+    97218.75781208869,
+    91476.82111040571,
+    90715.01005194901
+  ],
+  "oof_rows_labels_and_folds_match": true,
+  "saved_output_hashes_match": true,
+  "historical_oof_comparison_verified": true,
+  "source_scripts_match": true,
+  "python_syntax": "passed",
+  "models_retrained_during_branch_preparation": false,
+  "external_features": "Checked against original local caches; NPY arrays are excluded from Git."
+}

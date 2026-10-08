@@ -38,6 +38,7 @@
 
 # Environments and caches
 .venv/
+.venv-*/
 venv/
 env/
 __pycache__/

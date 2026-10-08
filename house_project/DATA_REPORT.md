@@ -21,3 +21,13 @@ Yijie复核：检查18对候选图；确认folds.csv中同组同折；独立计�
 整体OOF MSE：119566.596431；相比均值基线降低23.69%。各折MSE标准差3455.902964。结果仅为验证成绩，不是Kaggle成绩。
 
 首轮搜索边界为10000，各折均选边界，因此扩展至1000000并重新评价。最终参数与分数见ridge_fold_results.csv。没有训练全数据最终模型或提交Kaggle。尚需Yijie独立复核和课程AI许可确认。
+
+## DINOv2 ViT-B/14 + Ridge（2026-10-08）
+
+已完成 `facebook/dinov2-base` 冻结特征提取：训练 `(8000, 768)`、测试 `(3000, 768)`，float32 CLS 特征。配套预处理为短边缩放至256、中心裁剪224及ImageNet标准化。模型 revision、预处理和文件SHA256记录于 `results/dinov2/dinov2_*_metadata.json`。
+
+沿用原 `folds.csv`，五折外层、GroupKFold(3)内层、StandardScaler与Ridge同一Pipeline，以及原alpha候选。五折均选择alpha=1000。整体OOF MSE **93953.761616**，折间样本标准差 **2754.055861**；较历史均值基线降低 **40.04%**，较历史ResNet+Ridge降低 **21.42%**。
+
+训练/测试特征提取分别耗时110.09秒及53.43秒；完整Ridge评价记录为6.62秒。时间来自本次运行记录，不含所有下载、启动或安装成本，未测量峰值内存。硬件为RTX 4060 Laptop GPU，Python 3.12.4。实际依赖清单见 `experiments/dinov2/requirements.txt`。
+
+以上对比使用历史OOF文件重算分数，未重新拟合ResNet基线。历史scikit-learn为1.8.0，本次为1.9.1；结果说明相同验证协议下本次模型的表现，不构成严格控制软件版本的重跑比较，也不是Kaggle成绩。本实验未训练最终全数据模型、生成测试价格预测或完成DINOv3实验。NPY保留在本地/受限团队共享存储中，Git仅追踪对应ID、元数据和评价CSV/JSON。
