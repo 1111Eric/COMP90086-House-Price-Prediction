@@ -1,0 +1,26 @@
+{
+  "train_images": 8000,
+  "test_images": 3000,
+  "decoded_images": 11000,
+  "corrupt_images": 0,
+  "price_summary": {
+    "count": 8000.0,
+    "mean": 720.64832875,
+    "std": 395.8599443673147,
+    "min": 195.0,
+    "1%": 210.0,
+    "10%": 299.0,
+    "50%": 639.9,
+    "90%": 1300.0,
+    "99%": 1950.0,
+    "max": 2000.0
+  },
+  "near_duplicate_candidates": 18,
+  "exact_duplicate_pairs": 6,
+  "cross_split_candidates": 11,
+  "baseline_oof_mse": 156686.94404110187,
+  "fold_mse_mean": 156686.94404110187,
+  "fold_mse_sd": 2438.235800885938,
+  "fold_status": "Visual review completed: all 18 candidates show the same photograph; pending teammate review",
+  "seed": 90086
+}

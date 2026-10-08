@@ -1,0 +1,70 @@
+# Teacher-supplied raw data and original archives
+/data/
+/backups/
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.gz
+*.7z
+*.rar
+
+# Images and generated image previews
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.bmp
+*.tif
+*.tiff
+*.webp
+*.heic
+
+# Cached features, model weights and checkpoints
+*.npy
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+*.joblib
+/checkpoints/
+/models/
+
+# Environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+.ipynb_checkpoints/
+*.egg-info/
+.DS_Store
+
+# Credentials and local settings
+.env
+.env.*
+!.env.example
+.aws/
+.ssh/
+.codex/
+*.pem
+*.key
+credentials*
+secrets*
+
+# Keep results CSV/JSON tracked; do not ignore results/.
+
+# Office temporary lock files
+.~*
+~$*
+*.tmp

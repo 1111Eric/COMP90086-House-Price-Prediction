@@ -1,0 +1,101 @@
+{
+  "check_date": "2026-10-07 Australia/Melbourne",
+  "data_archive_crc": "passed",
+  "backup_archive_crc": "passed",
+  "train_images": 8000,
+  "test_images": 3000,
+  "image_decode_check": "not repeated; prior audit records 11000 decoded, 0 corrupt",
+  "duplicate_candidates": 18,
+  "exact_pairs": 6,
+  "cross_split_pairs": 11,
+  "duplicate_groups": 7995,
+  "fold_counts": {
+    "0": 1600,
+    "4": 1600,
+    "1": 1600,
+    "2": 1600,
+    "3": 1600
+  },
+  "features": {
+    "train": {
+      "shape": [
+        8000,
+        2048
+      ],
+      "dtype": "<f4",
+      "finite": true,
+      "id_order_matches": true
+    },
+    "test": {
+      "shape": [
+        3000,
+        2048
+      ],
+      "dtype": "<f4",
+      "finite": true,
+      "id_order_matches": true
+    }
+  },
+  "recomputed_oof_mse": {
+    "mean_baseline": 156686.94404110187,
+    "ridge": 119566.59643092181
+  },
+  "improvement_percent": 23.690772602242284,
+  "backup_matching_files": [
+    "house_project/DATA_REPORT.md",
+    "house_project/environment_versions.json",
+    "house_project/requirements.txt",
+    "house_project/results/mean_baseline_folds.csv",
+    "house_project/results/duplicate_candidates.csv",
+    "house_project/results/duplicate_review.jpg",
+    "house_project/results/resnet50_train.npy",
+    "house_project/results/audit_summary.json",
+    "house_project/results/ridge_oof.csv",
+    "house_project/results/folds.csv",
+    "house_project/results/resnet50_train_ids.csv",
+    "house_project/results/folds_provisional.csv",
+    "house_project/results/ridge_summary.json",
+    "house_project/results/resnet50_test_ids.csv",
+    "house_project/results/ridge_fold_results.csv",
+    "house_project/results/mean_baseline_oof.csv",
+    "house_project/results/image_inventory.csv",
+    "house_project/results/resnet50_test.npy"
+  ],
+  "sample_solution_columns": [
+    "imageid",
+    "price"
+  ],
+  "syntax_check": "passed",
+  "full_pipeline_execution": "not run; dependencies unavailable; no experiments authorized",
+  "sha256": {
+    ".DS_Store": "be3d687929210606085af53b90ca378c1eb7654ae7061310c49557b891d4b2b9",
+    "backups/COMP90086_phase1_results.zip": "1d5acab6a41857216f0acbd3b89cee9d9e29ec3fdbd851421cce867dd3745724",
+    "data/comp-90086-2026.zip": "f8fd4105809ab14b4d50a7424e7265b1fbaa235ea7abfcc6544b9a5ca43b2703",
+    "docs/COMP90086_2026_Project.pdf": "6f668cd595580204456efc51b177cc62ed91c6f63bdc797a05a010b08f8dae9b",
+    "docs/COMP90086_project_plan.docx": "2d00980ca497cc7a9d556d924c239ae01dc1234be8a0f4a0cb3776af844ad4a0",
+    "docs/REQUIREMENTS_MAP.md": "5978f2b81c8f1e1dcf8b16d05430a05ec12940f6a745add171b4f7a75b4436e3",
+    "house_project/DATA_REPORT.md": "8d90c1d7184968b75491599c3a6f0f4b980de08acc9acec16b963e2d984ff86f",
+    "house_project/PROJECT_STATUS.md": "cf4e0b2308c6496f6a0fc3b29d28f6986008d3da400e9713753b563a20767ce1",
+    "house_project/README.md": "512f7e9d45b9f6f82a60d455355dd9be5b1fb39b53de0953e08feb28e2a3ebe3",
+    "house_project/audit.py": "3273f8eed1bfab40d3e62fc0ee5026ef09f2f4321077a4c8562b0c7cba1b3c2e",
+    "house_project/environment_versions.json": "057a9bdcb5d6b4a4ba052e83b2d7d1304ea3796ebdeffbf8cd2bcfcff0cabcf6",
+    "house_project/requirements.txt": "ad0d798c2e94f38d1a06482bd32b61a1cdd3df333772a0012a27635b0b608d31",
+    "house_project/resnet_ridge.py": "b9710c3448312243068a1d19b62d6aadcb478103bd37633146e4463af7068089",
+    "house_project/results/audit_summary.json": "3b62b3c43df9103d7d3ab48d42e6adc9c57dfe15cf1f93864184759555a7ce4e",
+    "house_project/results/duplicate_candidates.csv": "0c3749f0e101b44d78e3bf842bfc5973eb8f79eafa9c05c342c81af866d160eb",
+    "house_project/results/duplicate_review.jpg": "3efc84e63fe1e2707675eea717fb66155bcda4b2f186e3ab6c54260dab501de4",
+    "house_project/results/folds.csv": "5c100d8ed1578e33a848520b53b0b7d82cd6739470b486f8aadcd66eb7e196dc",
+    "house_project/results/folds_provisional.csv": "5c100d8ed1578e33a848520b53b0b7d82cd6739470b486f8aadcd66eb7e196dc",
+    "house_project/results/image_inventory.csv": "52bd11fd0c2a69e4710b64e7d33e262ad2332e452ea7ce9f9e7b500cdad075db",
+    "house_project/results/mean_baseline_folds.csv": "885edfa4e6cf385f9f286989e35a549a0ad065926a56e1001c39b115917bdf09",
+    "house_project/results/mean_baseline_oof.csv": "c05c00ae675789c93091d8a8d89fe6e2cfed1aa0e189fa9a4c9be9f6e2301e77",
+    "house_project/results/resnet50_test.npy": "ca7f07689afd2c12ce42b3b4338e9d6e5c468bb3ecc0bdb302058821e3d2878a",
+    "house_project/results/resnet50_test_ids.csv": "aed4754a0e77fad4fcad549c709eb27caf20bda8feb214fd8e19cc520ebe566b",
+    "house_project/results/resnet50_train.npy": "a8c7b08679b921a6f66b26e363e792ef16b461836f49214b9d8a77194abcdb6e",
+    "house_project/results/resnet50_train_ids.csv": "e932e007064a501a8e6f32153106b38897c9a9e5c2f81f4ec883e7fea9062299",
+    "house_project/results/ridge_fold_results.csv": "e35a4f0afca5a0e2bf4e990d2d5e4af26116fdecbae00694ca20fa8c836155d1",
+    "house_project/results/ridge_oof.csv": "3fa87f466231fc06eb107743d358327077e3bdfbca69c0f8ff49034c02e14ec4",
+    "house_project/results/ridge_summary.json": "958dabf23f5a1ca3e379d98bf9a5e5332d9d49390a141514f8fa154305852261",
+    "house_project/verify_existing.py": "df0a8ebee0cb43600355542eebe67522ff51c7dfb63195b0fad1929090607bff"
+  }
+}

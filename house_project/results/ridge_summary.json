@@ -1,0 +1,18 @@
+{
+  "oof_mse": 119566.59643092183,
+  "weights": "ResNet50 IMAGENET1K_V2",
+  "fold_status": "visually reviewed; pending teammate review",
+  "outer_folds": 5,
+  "inner_folds": 3,
+  "alphas": [
+    1,
+    10,
+    100,
+    1000,
+    10000,
+    100000,
+    1000000
+  ],
+  "mse_improvement_percent": 23.690772602242273,
+  "fold_mse_sd": 3455.9029638648653
+}
