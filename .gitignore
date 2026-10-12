@@ -68,3 +68,6 @@ secrets*
 .~*
 ~$*
 *.tmp
+
+# Generated plotting caches
+plot_cache/

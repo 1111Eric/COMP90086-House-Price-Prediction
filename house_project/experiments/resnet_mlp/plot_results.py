@@ -23,12 +23,14 @@ def main():
     config = json.loads((run/'config.json').read_text())
     folds = pd.read_csv(run/'fold_results.csv')
     root = Path(__file__).resolve().parents[2]
-    ridge = pd.read_csv(root/'results/ridge_fold_results.csv')
+    environment = json.loads((run/'environment.json').read_text()) if (run/'environment.json').exists() else {}
+    ridge_path = run/'ridge_fold_results.csv' if environment.get('encoder') == 'dinov2' else root/'results/ridge_fold_results.csv'
+    ridge = pd.read_csv(ridge_path)
     primary = folds[folds.seed==config['evaluation_seeds'][0]].sort_values('fold')
     fig,ax = plt.subplots(figsize=(5.5,3.0),layout='constrained')
     xs = np.arange(5)
     ax.bar(xs-.18,ridge.mse/1000,width=.36,label='Ridge')
-    ax.bar(xs+.18,primary.mse/1000,width=.36,label='MLP (seed 90086)')
+    ax.bar(xs+.18,primary.mse/1000,width=.36,label=f'MLP (seed {config["evaluation_seeds"][0]})')
     ax.set(xticks=xs,xticklabels=xs,xlabel='Outer validation fold',ylabel='MSE / 1000 [(thousand USD)²]')
     ax.legend(frameon=False)
     fig.savefig(run/'fold_comparison.pdf');plt.close(fig)

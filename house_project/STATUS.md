@@ -8,7 +8,8 @@
 | ResNet-50 + Ridge | Zihao | Cached 2048-dimensional features/IDs; OOF MSE 119566.596431, versus mean baseline 156686.944041 |
 | ResNet Ridge/MLP comparison | Zihao | Completed; MLP primary MSE 122824.027421; all three seeds worse; expanded grid unchanged |
 | Independent duplicate and result review | Yijie | Not completed; retain candidate images and folds_provisional.csv for review |
-| DINOv2 + Ridge | Yijie | Not completed; use the existing folds |
+| DINOv2 + Ridge | Yijie | Branch 9345238 results received; OOF MSE 93953.761616, labels/folds/scores verified; training cache not yet shared locally |
+| DINOv2 Ridge/MLP comparison | Zihao | Shared runner/configuration prepared and tests passed; formal evaluation has not run because dinov2_train.npy is missing |
 | Flip averaging, ensemble and original/log targets | Yijie; Zihao reviews | Planned; equal-weight current Ridge/MLP diagnostic is worse than Ridge |
 | Full-data baseline / final selection / Kaggle | Zihao baseline; Yijie final selection, Zihao verifies | Mean and full-data Ridge CSVs prepared and checked; no Kaggle submission or final model selection |
 | IEEE report, final package, peer assessment | Both | Not completed |

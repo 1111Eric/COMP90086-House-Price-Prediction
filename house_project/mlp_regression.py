@@ -1,4 +1,4 @@
-"""Nested grouped evaluation of a small MLP on existing frozen ResNet features."""
+"""Nested grouped evaluation of a small MLP on existing frozen image features."""
 import argparse
 import hashlib
 import importlib.metadata
@@ -15,7 +15,9 @@ import joblib
 import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_squared_error
-from sklearn.model_selection import GroupKFold
+from sklearn.model_selection import GroupKFold, GridSearchCV
+from sklearn.pipeline import make_pipeline
+from sklearn.linear_model import Ridge
 from sklearn.neural_network import MLPRegressor
 from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits, threadpool_info
@@ -32,18 +34,32 @@ def sha256(path):
     return h.hexdigest()
 
 
-def load_inputs(result_dir):
-    """Validate alignment before accessing any labels through feature indices."""
-    folds = pd.read_csv(result_dir / 'folds.csv')
-    ids = pd.read_csv(result_dir / 'resnet50_train_ids.csv')
-    features = np.load(result_dir / 'resnet50_train.npy', allow_pickle=False)
-    ridge = pd.read_csv(result_dir / 'ridge_oof.csv')
-    if len(folds) != 8000 or not folds.imageid.is_unique:
-        raise ValueError('Expected 8000 unique training image IDs')
+def input_paths(result_dir, encoder='resnet50'):
+    if encoder not in {'resnet50', 'dinov2'}:
+        raise ValueError('Unsupported encoder')
+    cache = result_dir if encoder == 'resnet50' else result_dir/'dinov2'
+    return {'folds': result_dir/'folds.csv', 'features': cache/f'{encoder}_train.npy',
+            'ids': cache/f'{encoder}_train_ids.csv', 'ridge': cache/'ridge_oof.csv',
+            'ridge_folds': cache/'ridge_fold_results.csv', 'ridge_summary': cache/'ridge_summary.json',
+            'metadata': cache/'dinov2_train_metadata.json' if encoder == 'dinov2' else None}
+
+
+def load_inputs(result_dir, encoder='resnet50'):
+    """Validate cache provenance, row order and shared validation boundaries."""
+    paths = input_paths(result_dir, encoder)
+    if not paths['features'].is_file():
+        raise FileNotFoundError(f"Training feature cache required: {paths['features']}. No extraction was performed.")
+    folds = pd.read_csv(paths['folds'])
+    ids = pd.read_csv(paths['ids'])
+    features = np.load(paths['features'], allow_pickle=False)
+    ridge = pd.read_csv(paths['ridge'])
+    if len(folds) != 8000 or not folds.imageid.is_unique or folds.isna().any().any():
+        raise ValueError('Expected 8000 unique training IDs and a complete fold table')
     if not np.array_equal(ids.imageid.to_numpy(), folds.imageid.to_numpy()):
         raise ValueError('Feature IDs do not match folds in order')
-    if features.shape != (8000, 2048) or features.dtype != np.float32:
-        raise ValueError('Expected float32 ResNet features of shape (8000,2048)')
+    dimensions = 2048 if encoder == 'resnet50' else 768
+    if features.shape != (8000, dimensions) or features.dtype != np.float32:
+        raise ValueError(f'Expected float32 {encoder} features of shape (8000,{dimensions})')
     if not np.isfinite(features).all():
         raise ValueError('Non-finite features')
     if not np.isfinite(folds.price).all() or not (folds.price > 0).all():
@@ -57,10 +73,57 @@ def load_inputs(result_dir):
             raise ValueError('Ridge OOF does not match folds: ' + col)
     if not np.isfinite(ridge.prediction).all():
         raise ValueError('Non-finite Ridge predictions')
-    saved = json.loads((result_dir / 'ridge_summary.json').read_text())
+    saved = json.loads(paths['ridge_summary'].read_text())
     if not np.isclose(mean_squared_error(folds.price, ridge.prediction), saved['oof_mse'], rtol=0, atol=1e-7):
         raise ValueError('Existing Ridge MSE disagrees with its summary')
+    if encoder == 'dinov2':
+        meta = json.loads(paths['metadata'].read_text())
+        expected = {'model_id': 'facebook/dinov2-base', 'split': 'train', 'count': 8000,
+                    'is_pilot': False, 'shape': [8000, 768], 'dtype': 'float32',
+                    'feature_type': 'last_hidden_state[:, 0, :] (CLS)',
+                    'source_csv_sha256': sha256(paths['folds']),
+                    'feature_sha256': sha256(paths['features']),
+                    'model_revision': saved['model_revision']}
+        for key, value in expected.items():
+            if meta.get(key) != value:
+                raise ValueError('DINOv2 cache metadata mismatch: ' + key)
     return features, folds, ridge
+
+
+def evaluate_ridge(features, folds, out):
+    """Repeat nested Ridge in the exact environment used for the MLP comparison."""
+    y = folds.price.to_numpy(dtype=np.float64)
+    groups = folds.duplicate_group.to_numpy()
+    pred = np.full(len(y), np.nan)
+    results, tuning = [], []
+    alphas = [1, 10, 100, 1000, 10000, 100000, 1000000]
+    for fold in range(5):
+        valid = folds.fold.to_numpy() == fold
+        train = ~valid
+        if set(groups[train]) & set(groups[valid]):
+            raise ValueError('Group overlap in Ridge evaluation')
+        started = time.perf_counter()
+        search = GridSearchCV(make_pipeline(StandardScaler(), Ridge()),
+                              {'ridge__alpha': alphas}, cv=grouped_splits(groups[train], 3),
+                              scoring='neg_mean_squared_error', n_jobs=1, error_score='raise')
+        search.fit(features[train], y[train])
+        pred[valid] = search.predict(features[valid])
+        path = out/'checkpoints'/f'ridge_fold_{fold}.joblib'
+        joblib.dump(search.best_estimator_, path)
+        results.append({'fold': fold, 'alpha': search.best_params_['ridge__alpha'],
+                        'mse': float(mean_squared_error(y[valid], pred[valid])),
+                        'seconds': time.perf_counter()-started, 'checkpoint_sha256': sha256(path)})
+        for alpha, score in zip(alphas, search.cv_results_['mean_test_score']):
+            tuning.append({'fold': fold, 'alpha': alpha, 'mean_inner_mse': float(-score)})
+        print(f'RIDGE fold={fold} alpha={results[-1]["alpha"]} MSE={results[-1]["mse"]:.6f}', flush=True)
+    if not np.isfinite(pred).all():
+        raise ValueError('Incomplete Ridge OOF predictions')
+    frame = folds[['imageid', 'fold', 'price']].copy()
+    frame['prediction'] = pred
+    frame.to_csv(out/'ridge_oof.csv', index=False)
+    pd.DataFrame(results).to_csv(out/'ridge_fold_results.csv', index=False)
+    pd.DataFrame(tuning).to_csv(out/'ridge_tuning.csv', index=False)
+    return frame
 
 
 def grouped_splits(groups, n_splits):
@@ -186,17 +249,21 @@ def analyze(folds, ridge, oof, config, out):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--config', type=Path, default=DEFAULT_CONFIG)
-    parser.add_argument('--output', type=Path, default=ROOT/'results/resnet_mlp/run_20261008_regularization_check')
+    parser.add_argument('--encoder', choices=['resnet50', 'dinov2'], default='resnet50')
+    parser.add_argument('--config', type=Path)
+    parser.add_argument('--output', type=Path)
     parser.add_argument('--check-only', action='store_true')
     args = parser.parse_args()
-    args.config = args.config.resolve()
+    default_config = DEFAULT_CONFIG if args.encoder == 'resnet50' else ROOT/'experiments/dinov2_mlp/config.json'
+    args.config = (args.config or default_config).resolve()
+    default_output = ROOT/'results/resnet_mlp/run_20261008_regularization_check' if args.encoder == 'resnet50' else ROOT/'results/dinov2_mlp/run_20261012'
+    args.output = args.output or default_output
     config = json.loads(args.config.read_text())
-    if config['evaluation_seeds'][0] != config['tuning_seed'] or len(set(config['evaluation_seeds'])) != 3:
+    if len(config['evaluation_seeds']) != 3 or config['evaluation_seeds'][0] != config['tuning_seed'] or len(set(config['evaluation_seeds'])) != 3:
         raise ValueError('Expected tuning seed followed by three distinct evaluation seeds')
-    x, folds, ridge = load_inputs(ROOT/'results')
+    x, folds, ridge = load_inputs(ROOT/'results', args.encoder)
     if args.check_only:
-        print('Input validation passed: 8000 aligned training feature rows, grouped five-fold CV and Ridge OOF.')
+        print(f'Input validation passed: {args.encoder}, 8000 aligned rows, grouped five-fold CV and Ridge OOF.')
         return
     if args.output.exists():
         raise FileExistsError('Choose a new output directory; existing results are never overwritten')
@@ -209,10 +276,8 @@ def main():
     log.setLevel(logging.INFO)
     log.addHandler(logging.StreamHandler(sys.stdout))
     log.addHandler(logging.FileHandler(out/'run.log'))
-    sources = [ROOT/'mlp_regression.py', args.config,
-               ROOT/'results/folds.csv', ROOT/'results/resnet50_train_ids.csv',
-               ROOT/'results/resnet50_train.npy', ROOT/'results/ridge_oof.csv',
-               ROOT/'results/ridge_fold_results.csv', ROOT/'results/ridge_summary.json']
+    paths = input_paths(ROOT/'results', args.encoder)
+    sources = [ROOT/'mlp_regression.py', args.config, *[p for p in paths.values() if p is not None]]
     hashes = {str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else p.name: sha256(p) for p in sources}
     started = time.perf_counter()
     metadata = {'started_at':datetime.now(ZoneInfo('Australia/Melbourne')).isoformat(),
@@ -220,9 +285,13 @@ def main():
                 'processor':platform.processor(), 'logical_cpu_count':os.cpu_count(),
                 'packages':{p:importlib.metadata.version(p) for p in ['numpy','pandas','scipy','scikit-learn','joblib','threadpoolctl','matplotlib']},
                 'input_and_code_sha256':hashes, 'config':config,
-                'test_data_accessed':False}
+                'test_data_accessed':False, 'encoder': args.encoder}
     (out/'config.json').write_text(json.dumps(config,indent=2)+'\n')
     (out/'environment.json').write_text(json.dumps(metadata,indent=2)+'\n')
+    historical_ridge_mse = float(mean_squared_error(folds.price, ridge.prediction))
+    if args.encoder == 'dinov2':
+        with threadpool_limits(limits=config['threads']):
+            ridge = evaluate_ridge(x, folds, out)
     y = folds.price.to_numpy(dtype=np.float64)
     all_groups = folds.duplicate_group.to_numpy()
     oof = folds[['imageid','fold','price']].copy()
@@ -304,6 +373,8 @@ def main():
     paired = analyze(folds,ridge,oof,config,out)
     ridge_mse = float(mean_squared_error(y,ridge.prediction))
     summary = {'status':'completed','completed_at':datetime.now(ZoneInfo('Australia/Melbourne')).isoformat(),
+               'encoder':args.encoder,'historical_ridge_oof_mse':historical_ridge_mse,
+               'ridge_refitted_same_environment':args.encoder == 'dinov2',
                'primary_seed':config['evaluation_seeds'][0],'primary_mlp_oof_mse':scores[0]['oof_mse'],
                'ridge_oof_mse':ridge_mse,'primary_improvement_percent':100*(1-scores[0]['oof_mse']/ridge_mse),
                'seed_mse_mean':float(np.mean([r['oof_mse'] for r in scores])),

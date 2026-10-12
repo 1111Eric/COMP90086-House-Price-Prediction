@@ -23,7 +23,25 @@ def main():
     config = json.loads((run/'config.json').read_text())
     summary = json.loads((run/'summary.json').read_text())
     environment = json.loads((run/'environment.json').read_text())
-    x, folds, ridge = load_inputs(ROOT/'results')
+    encoder = environment.get('encoder', 'resnet50')
+    x, folds, ridge = load_inputs(ROOT/'results', encoder)
+    if encoder == 'dinov2':
+        ridge = pd.read_csv(run/'ridge_oof.csv')
+        for col in ['imageid','fold','price']:
+            np.testing.assert_array_equal(ridge[col],folds[col])
+        ridge_folds = pd.read_csv(run/'ridge_fold_results.csv')
+        for row in ridge_folds.itertuples():
+            valid = folds.fold.to_numpy()==row.fold
+            path = run/'checkpoints'/f'ridge_fold_{row.fold}.joblib'
+            assert sha256(path)==row.checkpoint_sha256
+            model = joblib.load(path)
+            assert model[0].n_samples_seen_==6400
+            np.testing.assert_allclose(model[0].mean_,x[~valid].mean(axis=0,dtype=np.float64),rtol=0,atol=1e-10)
+            with threadpool_limits(limits=config['threads']):
+                pred = model.predict(x[valid])
+            np.testing.assert_allclose(pred,ridge.loc[valid,'prediction'],rtol=0,atol=1e-10)
+            assert np.isclose(mean_squared_error(folds.price[valid],pred),row.mse,atol=1e-7,rtol=0)
+        assert np.isclose(mean_squared_error(folds.price,ridge.prediction),summary['ridge_oof_mse'],atol=1e-7,rtol=0)
     oof = pd.read_csv(run/'mlp_oof.csv')
     for col in ['imageid','fold','price']:
         np.testing.assert_array_equal(oof[col],folds[col])
