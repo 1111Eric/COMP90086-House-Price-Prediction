@@ -1,0 +1,29 @@
+{
+  "experiment": "frozen_dinov2_ridge_vs_mlp",
+  "tuning_seed": 90086,
+  "evaluation_seeds": [
+    90086,
+    90087,
+    90088
+  ],
+  "inner_folds": 3,
+  "hidden_units": [
+    32,
+    64
+  ],
+  "alpha": [
+    0.1,
+    1.0,
+    10.0,
+    100.0,
+    1000.0,
+    10000.0
+  ],
+  "learning_rate_init": 0.001,
+  "batch_size": 128,
+  "max_epochs": 160,
+  "patience": 20,
+  "threads": 1,
+  "bootstrap_repeats": 2000,
+  "bootstrap_seed": 90100
+}

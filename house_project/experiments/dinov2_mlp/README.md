@@ -2,9 +2,11 @@
 
 This comparison uses Yijie's frozen facebook/dinov2-base CLS features, revision f9e44c814b77203eaa57a6bdbbd535f21ede1415. Five unmodified input/result records were imported from yijie/dinov2-ridge commit 9345238; the branch was not merged. The recorded historical Ridge OOF MSE is 93953.761616.
 
-## Inputs and current execution status
+## Inputs and execution status
 
-Formal evaluation has not run: dinov2_train.npy is not available on this machine. Obtain the existing training cache from restricted team storage and place it in house_project/results/dinov2/. No test cache is needed. Expected shape is (8000,768), dtype float32, SHA256 9116ac87aa4e20ff3656c9550e349dbfc5c6d9278851aac3d4394567917feb9d. The runner checks the stored metadata, checkpoint revision, source-fold checksum, row IDs, positive finite labels and group boundaries before creating outputs. Pilot caches are rejected. No feature re-extraction or test-label access is part of this experiment.
+Completed on 2026-10-13 after restoring dinov2_train.npy from Yijie's commit 88be3ce. The cache passed shape (8000,768), float32, finite-value, row-ID, source-fold and SHA256 checks. The feature checksum is 9116ac87aa4e20ff3656c9550e349dbfc5c6d9278851aac3d4394567917feb9d. The file remains excluded from this branch's Git index. No test cache, feature extraction or test labels were used.
+
+The same numerical environment reevaluated Ridge before MLP. Its score 93953.762967 differs from Yijie's recorded 93953.761616 by only 0.001351; all five Ridge folds still select alpha 1000. The original result files remain unchanged.
 
 ## Fixed comparison
 
@@ -22,10 +24,31 @@ Use the numerical environment described in ../../README.md and dependencies in .
 
 ```sh
 .venv-mlp/bin/python house_project/mlp_regression.py --encoder dinov2 --check-only
-.venv-mlp/bin/python house_project/mlp_regression.py --encoder dinov2
-.venv-mlp/bin/python house_project/experiments/resnet_mlp/verify_run.py house_project/results/dinov2_mlp/run_20261012
+.venv-mlp/bin/python house_project/mlp_regression.py --encoder dinov2 --output house_project/results/dinov2_mlp/reproduction
+.venv-mlp/bin/python house_project/experiments/resnet_mlp/verify_run.py house_project/results/dinov2_mlp/reproduction
 ```
 
-Use --output with a new directory for reproduction; existing results are never overwritten. The runner uses training features only. It will save the common-environment Ridge OOF/tuning/fold scores, MLP OOF/selection/fold/seed scores, curves, environment, concise summary and validation error statistics. Model files remain excluded from Git. No separate workflow or translation reports are generated. If figures are needed, the existing ../resnet_mlp/plot_results.py also selects the matching same-environment Ridge results for this encoder.
+Use --output with a new directory for reproduction; existing results are never overwritten. The recorded run is in ../../results/dinov2_mlp/run_20261013/. The runner uses training features only and saves the common-environment Ridge OOF/tuning/fold scores, MLP OOF/selection/fold/seed scores, curves, environment, concise summary and validation error statistics. Model files remain excluded from Git. No separate workflow or translation reports are generated. If figures are needed, the existing ../resnet_mlp/plot_results.py also selects the matching same-environment Ridge results for this encoder.
 
-The retained ResNet run is unchanged. Existing models can be checked with the same verifier; four original protocol tests plus pilot-cache rejection and a synthetic grouped Ridge-reference test cover the adapter. These checks do not constitute completed DINOv2 evaluation. Numerical training and conclusions require the missing original cache.
+The retained ResNet run is unchanged. Existing models can be checked with the same verifier; four original protocol tests plus pilot-cache rejection and a synthetic grouped Ridge-reference test cover the adapter. These tests supplement, rather than substitute for, the completed real-cache evaluation below. The run summary contains the executed verification result, avoiding a separate audit document.
+
+## Results and decision limits
+
+| Method / seed | OOF MSE | Fold MSE sample SD |
+|---|---:|---:|
+| Ridge, matched environment |93953.762967|2754.062171|
+| MLP 90086, prespecified primary |92708.803720|3323.742732|
+| MLP 90087 |92653.333303|2315.802477|
+| MLP 90088 |92932.915450|4173.551157|
+
+The primary MLP reduces MSE by 1.3251%; all three fixed seeds improve on Ridge. Mean seed MSE is 92765.017491, sample SD 148.025455. No best seed was selected or seed predictions averaged into a new model. The primary seed improves all five outer fold scores. Selected widths are 32/32/32/32/64, alpha 10 in every fold, and refit epochs 33/25/55/33/13. Alpha is interior to the grid; none of 180 inner MLP fits hits the 160-epoch cap. These are limited tested configurations, not globally optimal neural architectures.
+
+A descriptive duplicate-group bootstrap interval for primary MLP-minus-Ridge MSE is [-2667.341689,251.834288]. It includes zero, so do not claim a clear population-level statistical advantage. This interval conditions on existing OOF predictions, does not account for retraining or overlapping CV training sets, and is not used to select the model. Seed stability also conditions on configuration selection using seed 90086.
+
+Primary MLP MSE is lower in the <400 and 400–<700 price bands (69037.77/41017.97 versus Ridge 74519.10/46110.68), but higher in 700–<1000 and >=1000 (46547.63/318755.53 versus 41459.50/315228.79). There is no uniform improvement across prices. Signed residuals conditioned on true price do not alone establish miscalibration. A descriptive regression of true price on OOF prediction has slope/intercept 0.9745/18.01 for Ridge and 0.9918/9.42 for MLP; neither diagnostic proves subgroup or nonlinear calibration. No calibration correction was applied.
+
+The runner fitted 180 inner and 15 outer MLP models, plus 105 inner and 5 outer Ridge models, in 91.44 seconds using one CPU thread on macOS arm64/Python 3.13. This includes saving and paired analysis, excluding plotting, installation and subsequent verification. Package versions and input/code hashes are in environment.json. Peak memory was not measured.
+
+Verification passed numerical input hashes, grouped boundaries, inner score/epoch selections, training-only scaling, all 15 MLP and 5 Ridge restored-model predictions, OOF/fold scores and a fresh fold-zero primary MLP refit (predictions reproduced within 1e-10). All prior ResNet results and its numerical MLP functions were preserved. This is implementation/artifact review, not an independent teammate review or a guarantee of marks.
+
+Treat MLP as a modestly better candidate on current CV, while retaining Ridge as a simple baseline and possible complementary ensemble member. Subsequent flip/log-target comparisons must use a fixed regressor within each controlled comparison; the current small gain does not establish which complete final pipeline is best. No final full-data DINOv2 model, test predictions or Kaggle/Canvas submission was performed.

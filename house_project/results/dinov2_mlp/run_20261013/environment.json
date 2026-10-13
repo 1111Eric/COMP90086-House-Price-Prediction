@@ -1,0 +1,69 @@
+{
+  "started_at": "2026-10-13T16:49:24.553746+11:00",
+  "python": "3.13.13 | packaged by conda-forge | (main, Apr  8 2026, 02:29:07) [Clang 19.1.7 ]",
+  "platform": "macOS-14.0-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "processor": "arm",
+  "logical_cpu_count": 10,
+  "packages": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "joblib": "1.6.0",
+    "threadpoolctl": "3.7.0",
+    "matplotlib": "3.10.8"
+  },
+  "input_and_code_sha256": {
+    "mlp_regression.py": "6ffb6e3f2d5e3d385cfd0475f82ead8474a8f7f9ae36bcff571ad7f9b60af0ef",
+    "experiments/dinov2_mlp/config.json": "ee0d2af653cb3f9b6c43f96167fd3913ad325fa0e282fae4ecf4b79e16428db7",
+    "results/folds.csv": "5c100d8ed1578e33a848520b53b0b7d82cd6739470b486f8aadcd66eb7e196dc",
+    "results/dinov2/dinov2_train.npy": "9116ac87aa4e20ff3656c9550e349dbfc5c6d9278851aac3d4394567917feb9d",
+    "results/dinov2/dinov2_train_ids.csv": "b334692a0d4c0ab74564463d110ed32d60de57076146eddbbec822246e7a7bc5",
+    "results/dinov2/ridge_oof.csv": "8f2bf88ad5a8115d96d824c28a730b68272e23d65a400574a29fd0ac45596990",
+    "results/dinov2/ridge_fold_results.csv": "79dbb7a779f93b76e0413bda795b41489bba98ea64a93a8e9867d1829d3e9847",
+    "results/dinov2/ridge_summary.json": "813301efef9ad88fdde3f4021abf96b4c97bba3e06472bd0fb02abf9f408b0cc",
+    "results/dinov2/dinov2_train_metadata.json": "1dc2119296d7f348a66e8cc5e573090c7f7ae0e975df4f1637c4e5caa9c761d7"
+  },
+  "config": {
+    "experiment": "frozen_dinov2_ridge_vs_mlp",
+    "tuning_seed": 90086,
+    "evaluation_seeds": [
+      90086,
+      90087,
+      90088
+    ],
+    "inner_folds": 3,
+    "hidden_units": [
+      32,
+      64
+    ],
+    "alpha": [
+      0.1,
+      1.0,
+      10.0,
+      100.0,
+      1000.0,
+      10000.0
+    ],
+    "learning_rate_init": 0.001,
+    "batch_size": 128,
+    "max_epochs": 160,
+    "patience": 20,
+    "threads": 1,
+    "bootstrap_repeats": 2000,
+    "bootstrap_seed": 90100
+  },
+  "test_data_accessed": false,
+  "encoder": "dinov2",
+  "threadpools": [
+    {
+      "user_api": "openmp",
+      "internal_api": "openmp",
+      "num_threads": 1,
+      "prefix": "libomp",
+      "filepath": "/Users/ericluo/Desktop/comp90086/COMP90086_Project/.venv-mlp/lib/python3.13/site-packages/sklearn/.dylibs/libomp.dylib",
+      "version": null
+    }
+  ]
+}

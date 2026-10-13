@@ -1,0 +1,61 @@
+{
+  "status": "completed",
+  "completed_at": "2026-10-13T16:50:55.988301+11:00",
+  "encoder": "dinov2",
+  "historical_ridge_oof_mse": 93953.76161564012,
+  "ridge_refitted_same_environment": true,
+  "primary_seed": 90086,
+  "primary_mlp_oof_mse": 92708.8037204135,
+  "ridge_oof_mse": 93953.76296669384,
+  "primary_improvement_percent": 1.325076513137291,
+  "seed_mse_mean": 92765.01749097732,
+  "seed_mse_sd": 148.02545457624416,
+  "seed_results": [
+    {
+      "seed": 90086,
+      "oof_mse": 92708.8037204135,
+      "fold_mse_sd": 3323.74273200632
+    },
+    {
+      "seed": 90087,
+      "oof_mse": 92653.3333028613,
+      "fold_mse_sd": 2315.802477425182
+    },
+    {
+      "seed": 90088,
+      "oof_mse": 92932.9154496572,
+      "fold_mse_sd": 4173.551156615082
+    }
+  ],
+  "paired_analysis": {
+    "mlp_minus_ridge_mse": -1244.9592462803562,
+    "bootstrap_95_percent_interval": [
+      -2667.3416893098315,
+      251.83428796782
+    ],
+    "bootstrap_unit": "duplicate_group",
+    "bootstrap_repeats": 2000,
+    "fraction_images_mlp_smaller_squared_error": 0.524125,
+    "interpretation": "Descriptive uncertainty conditional on these OOF predictions; does not include retraining or CV dependence."
+  },
+  "inner_models_fitted": 180,
+  "outer_models_fitted": 15,
+  "inner_models_at_epoch_limit": 0,
+  "total_seconds": 91.43608466698788,
+  "checkpoint_roundtrip": "all 15 passed",
+  "original_inputs_unchanged": true,
+  "verification": {
+    "status": "passed",
+    "training_input_hashes": "passed",
+    "grouped_outer_and_inner_boundaries": "passed",
+    "configuration_and_epoch_selection_from_inner_curves": "passed",
+    "all_15_checkpoint_predictions": "passed",
+    "scaler_and_target_training_statistics": "passed",
+    "oof_and_fold_scores": "passed",
+    "outer_validation_used_only_for_final_scores": "passed",
+    "repeat_training_check": "fold 0 primary seed retrained from features; predictions reproduced within 1e-10",
+    "scope": "Artifact and implementation review, not an independent teammate review or course submission approval."
+  },
+  "ridge_inner_models_fitted": 105,
+  "ridge_outer_models_fitted": 5
+}
