@@ -1,5 +1,13 @@
 # 项目交接状态
 
+## 2026-10-13：水平翻转特征平均与简单集成已评价
+
+已先验证100张试验，再提取8000张训练图片的水平翻转CLS特征，与原缓存逐元素平均；沿用原DINOv2权重、预处理、ID顺序、folds、软件环境和嵌套Ridge流程完成五折评价。OOF MSE=**93283.947164**，较原93953.761616降低**0.71%**；五折均改善，alpha均为1000。
+
+已评价三个预先固定的50/50预测集成：ResNet+原DINOv2（98171.179032）、ResNet+翻转平均DINOv2（97816.514437）、原DINOv2+翻转平均DINOv2（93441.115097）。均未超过翻转平均DINOv2单模型。MLP具体OOF未提供，本次未纳入集成。
+
+代码为 `dinov2_flip_extract.py`、`dinov2_flip_eval.py`；新特征和结果位于独立的 `results/dinov2_flip_avg/`。特征平均、OOF分数、固定集成公式、文件校验值及14份原成果保持不变均已验证。运行和结果说明见 [experiments/dinov2_flip_avg/README.md](experiments/dinov2_flip_avg/README.md)。下一项计划为原价与对数价格比较；最终模型与测试预测待后续完成。
+
 ## 2026-10-08：Yijie 的 DINOv2 任务完成
 
 已完成计划中的“Implement and cache DINOv2 features; evaluate Ridge regression using the same validation protocol.” 技术部分：三份DINOv2脚本、训练/测试特征缓存、图片ID和提取元数据，以及相同五折/内部三折协议下的Ridge OOF评价。

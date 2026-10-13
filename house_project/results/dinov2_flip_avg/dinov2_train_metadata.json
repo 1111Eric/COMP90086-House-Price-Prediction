@@ -1,0 +1,61 @@
+{
+  "model_id": "facebook/dinov2-base",
+  "model_revision": "f9e44c814b77203eaa57a6bdbbd535f21ede1415",
+  "feature_type": "0.5 * (original CLS + horizontal-flip CLS)",
+  "flip_operation": "EXIF correction -> RGB -> ImageOps.mirror -> original processor",
+  "precision": "float32, no autocast",
+  "processor": {
+    "_processor_class": null,
+    "image_processor_type": "BitImageProcessor",
+    "do_resize": true,
+    "size": {
+      "shortest_edge": 256
+    },
+    "resample": 3,
+    "do_center_crop": true,
+    "crop_size": {
+      "height": 224,
+      "width": 224
+    },
+    "do_rescale": true,
+    "rescale_factor": 0.00392156862745098,
+    "do_normalize": true,
+    "image_mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "image_std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "do_convert_rgb": true
+  },
+  "versions": {
+    "torch": "2.9.1+cu128",
+    "transformers": "4.57.6",
+    "numpy": "2.5.2",
+    "Pillow": "12.3.0"
+  },
+  "split": "train",
+  "count": 8000,
+  "shape": [
+    8000,
+    768
+  ],
+  "dtype": "float32",
+  "is_pilot": false,
+  "original_feature_sha256": "9116ac87aa4e20ff3656c9550e349dbfc5c6d9278851aac3d4394567917feb9d",
+  "original_ids_sha256": "b334692a0d4c0ab74564463d110ed32d60de57076146eddbbec822246e7a7bc5",
+  "original_metadata_sha256": "1dc2119296d7f348a66e8cc5e573090c7f7ae0e975df4f1637c4e5caa9c761d7",
+  "source_csv_sha256": "5c100d8ed1578e33a848520b53b0b7d82cd6739470b486f8aadcd66eb7e196dc",
+  "created_utc": "2026-10-13T07:28:48.599641+00:00",
+  "batch_size": 32,
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "extraction_seconds": 103.79486600030214,
+  "original_recheck_count": 32,
+  "original_recheck_max_abs_difference": 0.0,
+  "feature_sha256": "f45544cfb44154387125bb9d25fb19c1a4bb348a592eccef31814f5ccfa0100a",
+  "flipped_feature_sha256": "7a730f83552041a05da703735f9909e1ebff50f77bf9740553c337976b5239a0"
+}

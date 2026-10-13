@@ -1,0 +1,58 @@
+{
+  "outer_folds": 5,
+  "inner_folds": 3,
+  "inner_cv": "GroupKFold(shuffle=False)",
+  "alphas": [
+    1,
+    10,
+    100,
+    1000,
+    10000,
+    100000,
+    1000000
+  ],
+  "pipeline": "StandardScaler -> Ridge(solver=auto)",
+  "target": "original price in thousand USD",
+  "mse_units": "(thousand USD)^2",
+  "versions": {
+    "numpy": "2.5.2",
+    "pandas": "3.0.6",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1"
+  },
+  "created_utc": "2026-10-13T07:30:02.600939+00:00",
+  "model_id": "facebook/dinov2-base",
+  "model_revision": "f9e44c814b77203eaa57a6bdbbd535f21ede1415",
+  "feature_type": "0.5 * (original CLS + horizontal-flip CLS)",
+  "feature_shape": [
+    8000,
+    768
+  ],
+  "oof_mse": 93283.94716351028,
+  "fold_mse_sd": 2551.1462165200332,
+  "fold_alphas": [
+    1000,
+    1000,
+    1000,
+    1000,
+    1000
+  ],
+  "original_dinov2_oof_mse": 93953.76161564012,
+  "improvement_vs_original_percent": 0.7129192494389036,
+  "evaluation_seconds": 6.551293299999088,
+  "input_sha256": {
+    "folds.csv": "5c100d8ed1578e33a848520b53b0b7d82cd6739470b486f8aadcd66eb7e196dc",
+    "averaged_features": "f45544cfb44154387125bb9d25fb19c1a4bb348a592eccef31814f5ccfa0100a",
+    "flip_metadata": "bf1a2d47b5efc16f056cf29f298306e181aee166dd8935ba286ae231702efa69",
+    "original_dinov2_oof": "8f2bf88ad5a8115d96d824c28a730b68272e23d65a400574a29fd0ac45596990",
+    "historical_resnet_oof": "3fa87f466231fc06eb107743d358327077e3bdfbca69c0f8ff49034c02e14ec4",
+    "ridge_evaluation_code": "38a1b1265204208fafd1833cef98fd9cf6e97be5c52fb0a98e671b31faa95f35"
+  },
+  "test_predictions_generated": false,
+  "output_sha256": {
+    "ridge_oof.csv": "ae4d224b229c4d285a21c9795daa1e5453a87a1b07fe06727a85aea7f607509a",
+    "ridge_fold_results.csv": "38c8c8e2cf2662c9dbc58c3a5b79c1c37cbd61036d2e322776f438930bcbb027",
+    "ensemble_oof.csv": "8a3c5b75842761bded419180cc9986b171307179fe00773085c175a1ef15b6a9",
+    "comparison_folds.csv": "7d7ff463e8388b936ffac4e3893f70ff4595ba9c2fdcd14ddbd0e194f3c583db"
+  }
+}
