@@ -10,6 +10,8 @@ The completed DINOv2 experiment, its reproduction commands and environment requi
 
 The [horizontal-flip averaging and fixed ensemble experiment](house_project/experiments/dinov2_flip_avg/README.md) uses the same DINOv2/Ridge protocol and environment. Flip-averaged features achieve OOF MSE **93283.947164**, a **0.71%** reduction relative to original DINOv2. Three predefined 50/50 prediction ensembles were evaluated; none beats flip-averaged DINOv2 alone. Results are in `house_project/results/dinov2_flip_avg/`.
 
+The [original/log-price comparison](house_project/experiments/dinov2_log_price/README.md) keeps those features and validation settings fixed. Direct natural-log training with exp inversion yields original-unit OOF MSE **96563.721671**, **3.52% higher** than original-price training. This controlled Ridge comparison therefore retains original-price targets. Results are in `house_project/results/dinov2_log_price/`.
+
 Raw data, images (including duplicate_review.jpg), archives, cached NPY/NPZ features and weights are intentionally excluded from Git. Obtain these from the restricted team handover and preserve the documented directory layout. In particular, place the supplied ZIP at data/comp-90086-2026.zip and feature caches in house_project/results/ alongside their tracked ID CSVs. Running verify_existing.py requires the excluded raw ZIP, backup ZIP, image preview and feature files; a fresh Git clone alone is insufficient for that complete check.
 
 Small result CSV/JSON files, including folds and image ID mappings, remain tracked. The original handover verification JSON describes the full local handover snapshot, not the contents of a Git clone.

@@ -1,178 +1,286 @@
-"""Cache frozen DINOv2 CLS features in the existing image order.
-
-Pilot: python dinov2_extract.py --split train --limit 100
-Full:  python dinov2_extract.py
-"""
-
+import numpy as np
 import argparse
 import csv
-from datetime import datetime, timezone
 import hashlib
 import io
 import json
-from pathlib import Path
 import time
 import zipfile
+from datetime import datetime, timezone
+from pathlib import Path
 
-import numpy as np
-from PIL import Image, ImageOps
 import PIL
+from PIL import Image, ImageOps
 import torch
 import transformers
 from transformers import AutoImageProcessor, AutoModel
 
+# Extract and save DINOv2 features for house images.
+
+# Set file paths
 ROOT = Path(__file__).resolve().parent
+ORIGINAL_PROJECT = ROOT.parent.parent / "COMP90086_Project"
+
+DATA_ZIP = ORIGINAL_PROJECT / "data" / "comp-90086-2026.zip"
+MODEL_CACHE = ORIGINAL_PROJECT / "house_project" / ".cache" / "huggingface"
+
 MODEL_ID = "facebook/dinov2-base"
 
 
+# Read image filenames in their original order.
 def read_ids(csv_bytes):
-    rows = csv.DictReader(io.StringIO(csv_bytes.decode("utf-8-sig")))
-    ids = [row["imageid"] for row in rows]
-    if len(ids) != len(set(ids)):
-        raise ValueError("Duplicate image IDs in input CSV.")
-    return ids
+    csv_text = csv_bytes.decode("utf-8-sig")
+    table = csv.DictReader(io.StringIO(csv_text))
+    image_ids = [row["imageid"] for row in table]
+
+    if len(image_ids) != len(set(image_ids)):
+        raise ValueError("Duplicate image IDs found.")
+
+    return image_ids
 
 
+# Read one image from the ZIP archive.
 def load_image(archive, split, image_id):
-    data = archive.read(f"house_dataset/{split}/{image_id}")
-    with Image.open(io.BytesIO(data)) as image:
-        return ImageOps.exif_transpose(image).convert("RGB")
+    image_path = f"house_dataset/{split}/{image_id}"
+    image_bytes = archive.read(image_path)
+
+    with Image.open(io.BytesIO(image_bytes)) as image:
+        upright_image = ImageOps.exif_transpose(image)
+        rgb_image = upright_image.convert("RGB")
+
+    return rgb_image
+
+# Calculate a checksum to detect file changes.
+def file_hash(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+# Check saved features before reusing them.
 def validate_cache(feature_path, ids_path, meta_path, ids, expected):
-    """Never reuse a feature array solely because its filename exists."""
-    with ids_path.open(newline="", encoding="utf-8") as f:
-        saved_ids = [row["imageid"] for row in csv.DictReader(f)]
+    saved_ids = read_ids(ids_path.read_bytes())
+
     if saved_ids != ids:
-        raise ValueError(f"Image ID order mismatch: {ids_path}")
+        raise ValueError("Saved image IDs have a different order.")
+
     features = np.load(feature_path, allow_pickle=False)
-    if features.shape != (len(ids), 768) or features.dtype != np.float32:
-        raise ValueError(f"Unexpected feature shape or dtype: {feature_path}")
+
+    if features.shape != (len(ids), 768):
+        raise ValueError("Unexpected feature shape.")
+
+    if features.dtype != np.float32:
+        raise ValueError("Expected float32 features.")
+
     if not np.isfinite(features).all():
-        raise ValueError(f"Non-finite features: {feature_path}")
-    meta = json.loads(meta_path.read_text(encoding="utf-8"))
-    for key, value in expected.items():
-        if meta.get(key) != value:
-            raise ValueError(f"Cache setting mismatch ({key}): {meta_path}")
-    if meta.get("feature_sha256") != hashlib.sha256(feature_path.read_bytes()).hexdigest():
-        raise ValueError(f"Feature file checksum mismatch: {feature_path}")
-    return meta
+        raise ValueError("Features contain non-finite values.")
+
+    metadata = json.loads(meta_path.read_text(encoding="utf-8"))
+
+    for name, expected_value in expected.items():
+        if metadata.get(name) != expected_value:
+            raise ValueError(f"Cache setting mismatch: {name}")
+
+    if metadata.get("feature_sha256") != file_hash(feature_path):
+        raise ValueError("Feature file checksum mismatch.")
+
+    return metadata
 
 
+# Extract and save features for either train or test images.
 def extract_split(archive, split, args, model, processor, versions):
-    source = ((ROOT / "results" / "folds.csv").read_bytes() if split == "train"
-              else archive.read("house_dataset/test.csv"))
-    all_ids = read_ids(source)
-    expected_count = 8000 if split == "train" else 3000
-    if len(all_ids) != expected_count:
-        raise ValueError(f"Expected {expected_count} {split} images, got {len(all_ids)}.")
-    ids = all_ids[:args.limit] if args.limit else all_ids
 
-    # Pilot features have their own directory and cannot be mistaken for full data.
-    out = ROOT / "results" / "dinov2"
-    if args.limit:
-        out = out / "pilot" / f"first_{args.limit}"
-    out.mkdir(parents=True, exist_ok=True)
-    feature_path = out / f"dinov2_{split}.npy"
-    ids_path = out / f"dinov2_{split}_ids.csv"
-    meta_path = out / f"dinov2_{split}_metadata.json"
+    # Read the image filenames
+    if split == "train":
+        source = (ROOT / "results" / "folds.csv").read_bytes()
+        expected_count = 8000
+    else:
+        source = archive.read("house_dataset/test.csv")
+        expected_count = 3000
 
-    expected = {
+    image_ids = read_ids(source)
+
+    if len(image_ids) != expected_count:
+        raise ValueError(f"Expected {expected_count} {split} images.")
+
+
+    if args.limit is not None:
+        image_ids = image_ids[:args.limit]
+
+    # Set output paths
+    output_folder = ROOT / "results" / "dinov2"
+
+    if args.limit is not None:
+        output_folder = output_folder / "pilot" / f"first_{args.limit}"
+
+    output_folder.mkdir(parents=True, exist_ok=True)
+
+    feature_path = output_folder / f"dinov2_{split}.npy"
+    ids_path = output_folder / f"dinov2_{split}_ids.csv"
+    metadata_path = output_folder / f"dinov2_{split}_metadata.json"
+
+    # Record how these features are produced
+    settings = {
         "model_id": MODEL_ID,
         "model_revision": getattr(model.config, "_commit_hash", None),
         "feature_type": "last_hidden_state[:, 0, :] (CLS)",
         "precision": "float32, no autocast",
         "split": split,
-        "count": len(ids),
+        "count": len(image_ids),
         "is_pilot": args.limit is not None,
         "source_csv_sha256": hashlib.sha256(source).hexdigest(),
         "processor": processor.to_dict(),
         "versions": versions,
     }
-    files = [feature_path, ids_path, meta_path]
-    if any(path.exists() for path in files):
-        if not all(path.exists() for path in files):
-            raise ValueError(f"Incomplete cache in {out}. Check these files before retrying: {files}")
-        meta = validate_cache(*files, ids, expected)
-        print(f"{split}: verified existing cache {tuple(meta['shape'])}; skipping.", flush=True)
+
+    output_files = [feature_path, ids_path, metadata_path]
+
+    if any(path.exists() for path in output_files):
+        if not all(path.exists() for path in output_files):
+            raise ValueError(f"Incomplete cache in {output_folder}.")
+
+        validate_cache(
+            feature_path, ids_path, metadata_path, image_ids, settings
+        )
+        print(f"{split}: existing features verified; skipping extraction.")
         return
 
-    features = np.empty((len(ids), 768), dtype=np.float32)
-    print(f"{split}: extracting {len(ids)} images, batch size {args.batch_size}...", flush=True)
-    started = time.perf_counter()
-    with torch.inference_mode():
-        for start in range(0, len(ids), args.batch_size):
-            batch_ids = ids[start:start + args.batch_size]
-            images = [load_image(archive, split, image_id) for image_id in batch_ids]
-            inputs = processor(images=images, return_tensors="pt").to("cuda")
-            batch_features = model(**inputs).last_hidden_state[:, 0, :].cpu().numpy()
-            if batch_features.shape != (len(batch_ids), 768) or not np.isfinite(batch_features).all():
-                raise ValueError(f"Invalid features at {split} batch starting {start}.")
-            end = start + len(batch_ids)
-            features[start:end] = batch_features
-            if start == 0 or end == len(ids) or end % (args.batch_size * 10) == 0:
-                print(f"{split}: {end}/{len(ids)}", flush=True)
-    elapsed = time.perf_counter() - started
+    number_of_images = len(image_ids)
+    all_features = np.empty((number_of_images, 768), dtype=np.float32)
 
-    meta = {
-        **expected,
+    print(f"{split}: extracting {number_of_images} images...")
+    start_time = time.perf_counter()
+
+    # Process images in batches
+    with torch.inference_mode():
+        for start in range(0, number_of_images, args.batch_size):
+            batch_ids = image_ids[start:start + args.batch_size]
+
+            images = []
+            for image_id in batch_ids:
+                image = load_image(archive, split, image_id)
+                images.append(image)
+
+            inputs = processor(images=images, return_tensors="pt")
+            inputs = inputs.to("cuda")
+
+            outputs = model(**inputs)
+            all_tokens = outputs.last_hidden_state
+            batch_features = all_tokens[:, 0, :]
+            batch_features = batch_features.cpu().numpy()
+
+            if batch_features.shape != (len(batch_ids), 768):
+                raise ValueError("Unexpected batch feature shape.")
+
+            if not np.isfinite(batch_features).all():
+                raise ValueError("Batch features contain non-finite values.")
+
+            end = start + len(batch_ids)
+            all_features[start:end] = batch_features
+
+            print(f"{split}: {end}/{number_of_images}", flush=True)
+
+    elapsed = time.perf_counter() - start_time
+
+    # Record the extraction details
+    metadata = settings.copy()
+    metadata.update({
         "created_utc": datetime.now(timezone.utc).isoformat(),
-        "shape": list(features.shape),
-        "dtype": str(features.dtype),
+        "shape": list(all_features.shape),
+        "dtype": str(all_features.dtype),
         "batch_size": args.batch_size,
         "gpu": torch.cuda.get_device_name(0),
         "extraction_seconds": elapsed,
-        "images_per_second": len(ids) / elapsed,
-    }
-    # Write temporary files first; metadata is published last as the completion record.
+        "images_per_second": number_of_images / elapsed,
+    })
+
+
     feature_tmp = feature_path.with_suffix(".npy.tmp")
     ids_tmp = ids_path.with_suffix(".csv.tmp")
-    meta_tmp = meta_path.with_suffix(".json.tmp")
-    with feature_tmp.open("wb") as f:
-        np.save(f, features, allow_pickle=False)
-    with ids_tmp.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
+    metadata_tmp = metadata_path.with_suffix(".json.tmp")
+
+    with feature_tmp.open("wb") as file:
+        np.save(file, all_features, allow_pickle=False)
+
+    with ids_tmp.open("w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
         writer.writerow(["imageid"])
-        writer.writerows([image_id] for image_id in ids)
-    meta["feature_sha256"] = hashlib.sha256(feature_tmp.read_bytes()).hexdigest()
-    meta_tmp.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+
+        for image_id in image_ids:
+            writer.writerow([image_id])
+
+    metadata["feature_sha256"] = file_hash(feature_tmp)
+
+    metadata_text = json.dumps(metadata, indent=2)
+    metadata_tmp.write_text(metadata_text, encoding="utf-8")
+
     feature_tmp.replace(feature_path)
     ids_tmp.replace(ids_path)
-    meta_tmp.replace(meta_path)
-    validate_cache(*files, ids, expected)
-    print(f"{split}: saved and verified {features.shape}, float32, matching ID order.", flush=True)
-    print(f"{split}: {elapsed:.2f} seconds ({len(ids) / elapsed:.2f} images/second).", flush=True)
-    if args.limit:
-        estimate = elapsed / len(ids) * 11000 / 60
-        print(f"Rough 11000-image estimate: {estimate:.1f} minutes; excludes model loading/saving.", flush=True)
-    print(f"Files: {out}", flush=True)
+    metadata_tmp.replace(metadata_path)
+
+    # Check the saved files
+    validate_cache(
+        feature_path, ids_path, metadata_path, image_ids, settings
+    )
+
+    print(f"{split}: saved and verified {all_features.shape}.")
+    print(f"Time: {elapsed:.2f} seconds.")
+    print(f"Output folder: {output_folder}")
+
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=["train", "test", "all"], default="all")
-    parser.add_argument("--limit", type=int, help="Pilot only: first N images in each selected split.")
+    parser.add_argument("--limit", type=int, help="Use only the first N images.")
     parser.add_argument("--batch-size", type=int, default=32)
     args = parser.parse_args()
-    if args.batch_size <= 0 or (args.limit is not None and args.limit <= 0):
-        parser.error("--batch-size and --limit must be positive.")
+
+    if args.batch_size <= 0:
+        parser.error("--batch-size must be positive.")
+
+    if args.limit is not None and args.limit <= 0:
+        parser.error("--limit must be positive.")
+
+    # Check the GPU
     if not torch.cuda.is_available():
-        raise SystemExit("CUDA is unavailable. Check the GPU PyTorch installation first.")
+        raise RuntimeError("No available CUDA GPU found.")
+
     torch.set_num_threads(4)
     torch.manual_seed(90086)
-    print("GPU:", torch.cuda.get_device_name(0), flush=True)
-    print("Loading DINOv2 from the local smoke-test cache...", flush=True)
-    cache_dir = ROOT / ".cache" / "huggingface"
+
+    print("Using GPU:", torch.cuda.get_device_name(0))
+
+    # Load the same processor and model as the single-image script
     processor = AutoImageProcessor.from_pretrained(
-        MODEL_ID, cache_dir=cache_dir, use_fast=False, local_files_only=True
+        MODEL_ID,
+        cache_dir=MODEL_CACHE,
+        use_fast=False,
+        local_files_only=True,
     )
-    model = AutoModel.from_pretrained(MODEL_ID, cache_dir=cache_dir, local_files_only=True)
-    model = model.to("cuda").eval()
+
+    model = AutoModel.from_pretrained(
+        MODEL_ID,
+        cache_dir=MODEL_CACHE,
+        local_files_only=True,
+    )
+
+    model = model.to("cuda")
+    model.eval()
     model.requires_grad_(False)
-    versions = {"torch": torch.__version__, "transformers": transformers.__version__,
-                "numpy": np.__version__, "Pillow": PIL.__version__}
-    splits = ["train", "test"] if args.split == "all" else [args.split]
-    with zipfile.ZipFile(ROOT.parent / "data" / "comp-90086-2026.zip") as archive:
+
+    versions = {
+        "torch": torch.__version__,
+        "transformers": transformers.__version__,
+        "numpy": np.__version__,
+        "Pillow": PIL.__version__,
+    }
+
+    # Choose which datasets to process
+    if args.split == "all":
+        splits = ["train", "test"]
+    else:
+        splits = [args.split]
+
+    with zipfile.ZipFile(DATA_ZIP) as archive:
         for split in splits:
             extract_split(archive, split, args, model, processor, versions)
 

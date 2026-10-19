@@ -1,0 +1,75 @@
+{
+  "verified_utc": "2026-10-14T07:46:51.590616+00:00",
+  "all_prior_artifact_hashes_unchanged": true,
+  "saved_output_hashes_match": true,
+  "row_ids_labels_folds_match": true,
+  "original_price_control_reproduced": true,
+  "alpha_selection_matches_original_unit_inner_mse": true,
+  "oof_mse_original_units": {
+    "original": 93283.94716351028,
+    "log": 96563.72167090714
+  },
+  "fold_results": [
+    {
+      "fold": 0,
+      "target_mode": "original",
+      "mse_original_units": 94673.29617438154,
+      "alpha": 1000
+    },
+    {
+      "fold": 1,
+      "target_mode": "original",
+      "mse_original_units": 93818.83007951855,
+      "alpha": 1000
+    },
+    {
+      "fold": 2,
+      "target_mode": "original",
+      "mse_original_units": 96522.4447239267,
+      "alpha": 1000
+    },
+    {
+      "fold": 3,
+      "target_mode": "original",
+      "mse_original_units": 90736.07373284607,
+      "alpha": 1000
+    },
+    {
+      "fold": 4,
+      "target_mode": "original",
+      "mse_original_units": 90669.09110687854,
+      "alpha": 1000
+    },
+    {
+      "fold": 0,
+      "target_mode": "log",
+      "mse_original_units": 94722.4848740935,
+      "alpha": 1000
+    },
+    {
+      "fold": 1,
+      "target_mode": "log",
+      "mse_original_units": 99788.87681174732,
+      "alpha": 1000
+    },
+    {
+      "fold": 2,
+      "target_mode": "log",
+      "mse_original_units": 99209.34351759352,
+      "alpha": 1000
+    },
+    {
+      "fold": 3,
+      "target_mode": "log",
+      "mse_original_units": 94128.36655623604,
+      "alpha": 1000
+    },
+    {
+      "fold": 4,
+      "target_mode": "log",
+      "mse_original_units": 94969.53659486532,
+      "alpha": 1000
+    }
+  ],
+  "models_retrained_during_verification": false
+}

@@ -46,6 +46,21 @@ Weights are not fitted or selected from outer validation labels. MLP OOF predict
 
 Flip averaging reduces overall OOF MSE by **0.712919%** (669.814452 MSE units), with a reduction in each of these five folds. Its fold-MSE sample standard deviation is 2551.146217. This is a modest improvement on this fixed validation split; it is not evidence of a guaranteed Kaggle improvement or cross-seed stability.
 
+The tables above preserve the historical seven-candidate experiment. Later alpha refinement is recorded separately:
+
+| Features | Alpha grid | OOF MSE |
+| --- | --- | ---: |
+| Original | Historical, 7 candidates | 93953.761616 |
+| Original | Refined, 14 candidates | 93751.786684 |
+| Flip average | Historical, 7 candidates | 93283.947164 |
+| Flip average | Refined, 14 candidates | 93145.360957 |
+
+The saved `alpha_refinement/comparison_summary.json` compares refined-grid flip-average predictions with historical original-image predictions. Its top-level `alphas` describes the newly fitted flip-average model only. It does not describe every constituent model's grid. The original-image OOF is `results/dinov2/ridge_oof.csv`; the refined flip-average OOF is `results/dinov2_flip_avg/alpha_refinement/ridge_oof.csv`. The historical ResNet OOF is `results/ridge_oof.csv`; its summary records the old seven-candidate grid. A missing historical `alphas` field must be treated as unknown, not inferred.
+
+For a matched refined-grid feature comparison, use `results/dinov2/alpha_refinement/ridge_oof.csv` (93751.786684) and `results/dinov2_flip_avg/alpha_refinement/ridge_oof.csv` (93145.360957). Existing CSV/JSON files and hashes remain unchanged. Updated code records per-model grids and OOF paths for future runs; it does not retrofit historical summaries.
+
+The following ensemble table also belongs to the historical seven-candidate run:
+
 | Fixed 50/50 prediction ensemble | Overall OOF MSE |
 | --- | ---: |
 | ResNet + original DINOv2 | 98171.179032 |
@@ -80,7 +95,8 @@ $flipModelCache = "../../COMP90086_Project/house_project/.cache/huggingface"
 # Input checks without training.
 & $flipPython dinov2_flip_eval.py --check-only
 
-# Independent evaluation; use a new output directory for every rerun.
+# Evaluation using the current refined grid against historical original OOF.
+# This is not a rerun of the historical matched-grid experiment.
 & $flipPython dinov2_flip_eval.py --output-dir results/dinov2_flip_avg/reproduction_run
 
 # Verify the original saved experiment without retraining.
