@@ -51,4 +51,19 @@ The runner fitted 180 inner and 15 outer MLP models, plus 105 inner and 5 outer 
 
 Verification passed numerical input hashes, grouped boundaries, inner score/epoch selections, training-only scaling, all 15 MLP and 5 Ridge restored-model predictions, OOF/fold scores and a fresh fold-zero primary MLP refit (predictions reproduced within 1e-10). All prior ResNet results and its numerical MLP functions were preserved. This is implementation/artifact review, not an independent teammate review or a guarantee of marks.
 
-Treat MLP as a modestly better candidate on current CV, while retaining Ridge as a simple baseline and possible complementary ensemble member. Subsequent flip/log-target comparisons must use a fixed regressor within each controlled comparison; the current small gain does not establish which complete final pipeline is best. No final full-data DINOv2 model, test predictions or Kaggle/Canvas submission was performed.
+Treat MLP as a modestly better candidate on current CV, while retaining Ridge as a simple baseline and possible complementary ensemble member. Subsequent flip/log-target comparisons must use a fixed regressor within each controlled comparison; the current small gain does not establish which complete final pipeline is best. At the time of this comparison, no full-data DINOv2 model or test predictions had been generated.
+
+## Full-data candidate submission
+
+The separate full-data fit on 14 October used the same fixed MLP grid and tuning seed. Grouped three-fold validation within all 8,000 labelled images selected 32 hidden units, alpha 10 and 22 epochs (median of the three selected inner best epochs). The inner MSE of 91616.701391 is a tuning score, not an independent test or Kaggle score. The final model was then fitted on all 8,000 training features and applied to Yijie's 3,000 original-image test features. No test labels were used.
+
+Run from `COMP90086_Project` with the original data ZIP, verified training cache and test cache in their documented locations:
+
+```sh
+.venv-mlp/bin/python house_project/experiments/dinov2_mlp/generate_submission.py --check-only
+.venv-mlp/bin/python house_project/experiments/dinov2_mlp/generate_submission.py --output house_project/results/dinov2_mlp/new_full_train_submission
+```
+
+The recorded CSV is `house_project/results/dinov2_mlp/full_train_submission/submission.csv`. Its 3,000 unique IDs match `test.csv` and `sample_solution.csv` in order; columns are `imageid,price`, and every prediction is finite and positive. The same directory contains the inner-fold scores, selected configuration and checksums. `model.joblib` is ignored by Git. This is a candidate submission file; a later screenshot shows completed Kaggle entries, but this repository does not yet record which file produced each public score.
+
+For a DINOv2 Ridge candidate using the same verified feature cache, run `generate_submission.py --regressor ridge`. It applies the existing StandardScaler/Ridge alpha grid with grouped three-fold training-only selection, then refits on all 8,000 labels. The recorded output is `house_project/results/dinov2_ridge/full_train_submission/submission.csv`. Alpha 1000 was selected; its inner MSE of 93527.508382 is a tuning score. One negative raw test prediction was floored to zero because sale prices cannot be negative; this does not establish a better validation score. All 3,000 IDs and prices passed saved-file checks. Confirm Kaggle file-to-score attribution from the submission history before reporting either public score for a model.

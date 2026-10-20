@@ -1,0 +1,23 @@
+{
+  "model": "frozen DINOv2-base CLS features + one-hidden-layer MLPRegressor",
+  "selection": {
+    "width": 32,
+    "alpha": 10.0,
+    "inner_mse": 91616.70139119153,
+    "epochs": 22
+  },
+  "selection_rule": "lowest mean inner grouped 3-fold original-price MSE; median best epoch",
+  "final_training_rows": 8000,
+  "test_rows": 3000,
+  "seed": 90086,
+  "sklearn_version": "1.8.0",
+  "config_sha256": "ee0d2af653cb3f9b6c43f96167fd3913ad325fa0e282fae4ecf4b79e16428db7",
+  "code_sha256": "6ffb6e3f2d5e3d385cfd0475f82ead8474a8f7f9ae36bcff571ad7f9b60af0ef",
+  "train_feature_sha256": "9116ac87aa4e20ff3656c9550e349dbfc5c6d9278851aac3d4394567917feb9d",
+  "test_feature_sha256": "166eb8209dfded4ac7d2fcf3d3b87a8cd4a97a701d082c2ebf912919f7fc5b3f",
+  "submission_sha256": "fc61712f56b7ce5a506701d3f75f06cc51cc786c8f5c71fbf8f7762f4c3e6f4d",
+  "test_model_revision": "f9e44c814b77203eaa57a6bdbbd535f21ede1415",
+  "prediction_min": 27.5835282008519,
+  "prediction_max": 1664.761809185984,
+  "prediction_mean": 714.4840891099785
+}

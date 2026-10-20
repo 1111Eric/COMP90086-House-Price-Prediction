@@ -10,8 +10,8 @@
 | Independent duplicate and result review | Yijie | Not completed; retain candidate images and folds_provisional.csv for review |
 | DINOv2 + Ridge | Yijie | Results received; historical OOF MSE 93953.761616; training cache received from commit 88be3ce and checksum verified |
 | DINOv2 Ridge/MLP comparison | Zihao | Completed 13 Oct; matched Ridge MSE 93953.762967, primary MLP 92708.803720; all three seeds improve modestly; descriptive uncertainty interval includes zero |
-| Flip averaging, ensemble and original/log targets | Yijie; Zihao reviews | Planned; equal-weight current Ridge/MLP diagnostic is worse than Ridge |
-| Full-data baseline / final selection / Kaggle | Zihao baseline; Yijie final selection, Zihao verifies | Mean and full-data Ridge CSVs prepared and checked; no Kaggle submission or final model selection |
+| Flip averaging, ensemble and original/log targets | Yijie; Zihao reviews | Flip averaging and fixed Ridge ensembles are recorded on Yijie's separate branch; original/log-target comparison and branch integration still require checking |
+| Full-data baseline / final selection / Kaggle | Zihao baseline; Yijie final selection, Zihao verifies | Mean, ResNet Ridge, DINOv2 MLP and DINOv2 Ridge candidate CSVs prepared. A team screenshot shows two completed Kaggle submissions with public scores 87391.06489 and 89065.58250; the exact file-to-score mapping and team receipt have not been checked. Final model selection remains open |
 | IEEE report, final package, peer assessment | Both | Not completed |
 
 Prices: thousand USD; training mean 720.648, median 639.9, range 195–2000. All labels are finite positive values; original labels are retained for duplicate photographs. Full original extraction/Ridge reproduction has not been independently rerun. MLP execution, checkpoints and fold-zero refit were verified. Duplicate detection may miss different views of the same house.
@@ -27,6 +27,6 @@ Prices: thousand USD; training mean 720.648, median 639.9, range 195–2000. All
 
 ## Next actions
 
-Complete independent review and DINOv2 comparison; have a member submit the prepared baseline through the registered team; integrate genuine comparisons and error analysis into the report; test the final reproduction workflow. Clipping is a candidate trained-fold-bound transformation, not a replacement for the original Ridge score. Use WeChat to coordinate shared documentation before merging.
+Record the exact submission file, checksum, account/team and public score for each Kaggle entry. Complete independent review and branch integration, then integrate genuine comparisons and error analysis into the report and test the final reproduction workflow. Clipping is a candidate trained-fold-bound transformation, not a replacement for the original Ridge score. Use WeChat to coordinate shared documentation before merging.
 
 Official PDF and signed-text plan remain in ../docs/. The current experimental source revision follows the recorded runs; original sources and removed internal files remain in Git history and ../backups/cleanup_20261008.zip. No numerical results were changed during cleanup. Keep development records out of the final package unless required by its execution workflow. Institutional assistance/disclosure information is recorded separately in ../docs/ASSISTANCE_RECORD.md.
