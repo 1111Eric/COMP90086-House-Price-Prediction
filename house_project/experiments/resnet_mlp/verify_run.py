@@ -20,6 +20,8 @@ def main():
     parser.add_argument('--repeat-one-fit',action='store_true')
     args = parser.parse_args()
     run = args.run.resolve()
+    if not (run/'checkpoints').is_dir():
+        parser.error('Full verification requires checkpoints/. Reproduce the run in a new output directory to generate checkpoints.')
     config = json.loads((run/'config.json').read_text())
     summary = json.loads((run/'summary.json').read_text())
     environment = json.loads((run/'environment.json').read_text())

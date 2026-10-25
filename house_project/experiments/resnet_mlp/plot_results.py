@@ -23,8 +23,11 @@ def main():
     config = json.loads((run/'config.json').read_text())
     folds = pd.read_csv(run/'fold_results.csv')
     root = Path(__file__).resolve().parents[2]
-    environment = json.loads((run/'environment.json').read_text()) if (run/'environment.json').exists() else {}
-    ridge_path = run/'ridge_fold_results.csv' if environment.get('encoder') == 'dinov2' else root/'results/ridge_fold_results.csv'
+    environment = json.loads((run/'environment.json').read_text())
+    encoder = environment.get('encoder', 'resnet50')
+    if encoder not in ('resnet50', 'dinov2'):
+        raise ValueError(f'Unknown encoder: {encoder}')
+    ridge_path = run/'ridge_fold_results.csv' if encoder == 'dinov2' else root/'results/ridge_fold_results.csv'
     ridge = pd.read_csv(ridge_path)
     primary = folds[folds.seed==config['evaluation_seeds'][0]].sort_values('fold')
     fig,ax = plt.subplots(figsize=(5.5,3.0),layout='constrained')

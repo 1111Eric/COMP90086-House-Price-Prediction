@@ -39,7 +39,8 @@ def main():
     alphas = summary["alphas"]
     code_version_matches = True
     for name, digest in summary["input_sha256"].items():
-        path = Path(name) if Path(name).is_absolute() else ROOT / name
+        normalized = Path(name.replace('\\', '/'))
+        path = normalized if normalized.is_absolute() else ROOT / normalized
         if sha(path) != digest:
             if path.suffix == ".py":
                 code_version_matches = False
