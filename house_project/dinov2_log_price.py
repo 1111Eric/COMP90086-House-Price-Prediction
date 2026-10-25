@@ -26,7 +26,7 @@ from dinov2_ridge import ROOT, load_inputs, sha
 ALPHAS = [1, 10, 100, 1000, 10000, 100000, 1000000]
 
 
-# # GridSearchCV sees prices, and predict() inverses the log before scoring.
+# GridSearchCV sees prices, and predict() inverts the log before scoring.
 def make_log_search():
     ridge_model = make_pipeline(StandardScaler(), Ridge())
 

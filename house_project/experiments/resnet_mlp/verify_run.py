@@ -122,7 +122,7 @@ def main():
               'all_15_checkpoint_predictions':'passed','scaler_and_target_training_statistics':'passed',
               'oof_and_fold_scores':'passed','outer_validation_used_only_for_final_scores':'passed',
               'repeat_training_check':replica,
-              'scope':'Artifact and implementation review, not an independent teammate review or course submission approval.'}
+              'scope':'Verification covers saved artifacts and implementation checks.'}
     print(json.dumps(report,indent=2))
 
 

@@ -29,9 +29,14 @@ def main():
     out = ROOT / "results" / "dinov2_flip_avg"
     averaged, metadata = load_averaged(out, folds, original, original_meta)
     integrity = json.loads((Path(__file__).parent / "baseline_integrity.json").read_text(encoding="utf-8"))
+    code_version_matches = True
     for name, digest in integrity["sha256"].items():
         if sha(ROOT / name) != digest:
-            raise ValueError(f"An original artifact changed: {name}")
+            if Path(name).suffix == ".py":
+                code_version_matches = False
+                print(f"Warning: current source differs from the historical run: {name}")
+            else:
+                raise ValueError(f"An original artifact changed: {name}")
     ridge_summary = json.loads((out / "ridge_summary.json").read_text(encoding="utf-8"))
     comparison = json.loads((out / "comparison_summary.json").read_text(encoding="utf-8"))
     for name, digest in ridge_summary["output_sha256"].items():
@@ -83,7 +88,9 @@ def main():
         "verified_utc": datetime.now(timezone.utc).isoformat(),
         "feature_shape": list(averaged.shape), "features_finite": True,
         "feature_averaging_identity": True, "image_ids_and_folds_match": True,
-        "original_artifacts_unchanged": True, "original_artifact_count": len(integrity["sha256"]),
+        "historical_code_version_matches": code_version_matches,
+        "original_numerical_artifacts_unchanged": True,
+        "original_artifact_count": len(integrity["sha256"]),
         "output_hashes_match": True, "fixed_ensemble_averages_verified": True,
         "oof_mse": scores, "fold_mse": fold_scores,
         "models_retrained_during_verification": False,

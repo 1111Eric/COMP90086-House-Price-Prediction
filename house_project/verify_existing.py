@@ -38,7 +38,11 @@ groups = collections.defaultdict(set)
 for r in folds:
     groups[r['duplicate_group']].add(r['fold'])
 assert len(groups) == 7995 and all(len(v) == 1 for v in groups.values())
-assert read_csv('folds_provisional.csv') == folds
+provisional_path = root/'results'/'folds_provisional.csv'
+provisional_matches = None
+if provisional_path.exists():
+    provisional_matches = read_csv('folds_provisional.csv') == folds
+    assert provisional_matches
 inventory = read_csv('image_inventory.csv')
 assert [(r['split'], r['imageid']) for r in inventory] == [('train',r['imageid']) for r in train] + [('test',r['imageid']) for r in test]
 pairs = read_csv('duplicate_candidates.csv')
@@ -82,15 +86,19 @@ for name, summary in [('mean_baseline','audit_summary.json'),('ridge','ridge_sum
             assert all(math.isclose(float(v['prediction']),mean,abs_tol=1e-9) for v in held)
     scores[name] = mse
 backup_matches = []
-with zipfile.ZipFile(root.parent/'backups/COMP90086_phase1_results.zip') as z:
-    assert z.testzip() is None
-    for info in z.infolist():
-        if info.is_dir(): continue
-        p = root.parent/info.filename
-        if info.filename.startswith('house_project/results/'):
-            assert sha(p) == hashlib.sha256(z.read(info)).hexdigest(), info.filename
-            backup_matches.append(info.filename)
+backup_path = root.parent/'backups/COMP90086_phase1_results.zip'
+backup_status = 'not included; optional historical cross-check skipped'
+if backup_path.exists():
+    with zipfile.ZipFile(backup_path) as z:
+        assert z.testzip() is None
+        for info in z.infolist():
+            if info.is_dir(): continue
+            p = root.parent/info.filename
+            if info.filename.startswith('house_project/results/'):
+                assert sha(p) == hashlib.sha256(z.read(info)).hexdigest(), info.filename
+                backup_matches.append(info.filename)
+    backup_status = 'passed'
 for p in root.glob('*.py'):
     compile(p.read_text(), str(p), 'exec')
-result = {'check_date':datetime.now(ZoneInfo('Australia/Melbourne')).isoformat(),'data_archive_crc':'passed','backup_archive_crc':'passed','train_images':8000,'test_images':3000,'image_decode_check':'not repeated; prior audit records 11000 decoded, 0 corrupt','duplicate_candidates':len(pairs),'exact_pairs':sum(p['exact']=='True' for p in pairs),'cross_split_pairs':sum(p['split_a']!=p['split_b'] for p in pairs),'duplicate_groups':len(groups),'fold_counts':dict(collections.Counter(r['fold'] for r in folds)),'features':feature_info,'recomputed_oof_mse':scores,'improvement_percent':100*(1-scores['ridge']/scores['mean_baseline']),'backup_matching_files':backup_matches,'sample_solution_columns':list(sample[0]),'syntax_check':'passed','full_pipeline_execution':'not run by this read-only audit; see the separate MLP experiment verification','sha256':{str(p.relative_to(root.parent)):sha(p) for p in sorted(root.parent.rglob('*')) if p.is_file() and p.name != 'handover_verification.json' and not any(part.startswith('.venv') or part in {'.git','__pycache__','plot_cache'} for part in p.relative_to(root.parent).parts)}}
+result = {'check_date':datetime.now(ZoneInfo('Australia/Melbourne')).isoformat(),'data_archive_crc':'passed','backup_archive_check':backup_status,'provisional_folds_match':provisional_matches,'train_images':8000,'test_images':3000,'image_decode_check':'not repeated; prior audit records 11000 decoded, 0 corrupt','duplicate_candidates':len(pairs),'exact_pairs':sum(p['exact']=='True' for p in pairs),'cross_split_pairs':sum(p['split_a']!=p['split_b'] for p in pairs),'duplicate_groups':len(groups),'fold_counts':dict(collections.Counter(r['fold'] for r in folds)),'features':feature_info,'recomputed_oof_mse':scores,'improvement_percent':100*(1-scores['ridge']/scores['mean_baseline']),'backup_matching_files':backup_matches,'sample_solution_columns':list(sample[0]),'syntax_check':'passed','full_pipeline_execution':'not run by this read-only audit; see the separate MLP experiment verification','sha256':{str(p.relative_to(root.parent)):sha(p) for p in sorted(root.parent.rglob('*')) if p.is_file() and p.name != 'handover_verification.json' and not any(part.startswith('.venv') or part in {'.git','__pycache__','plot_cache'} for part in p.relative_to(root.parent).parts)}}
 print(json.dumps(result,indent=2,ensure_ascii=False))

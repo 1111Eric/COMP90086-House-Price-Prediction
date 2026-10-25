@@ -210,7 +210,7 @@ def main():
             "All predictions use the same outer folds. "
             "When the grids differ, the original/flip comparison changes both "
             "features and the alpha search grid. "
-            "MLP predictions were not supplied and are not included."
+            "This controlled ensemble experiment includes Ridge predictions only."
         ),
         "fold_mse_sd": {name: float(np.std([r[name] for r in comparison_rows], ddof=1)) for name in scores},
     }

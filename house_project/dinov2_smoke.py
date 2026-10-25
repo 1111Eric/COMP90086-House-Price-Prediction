@@ -1,4 +1,5 @@
 import numpy as np
+import argparse
 import csv
 import io
 import zipfile
@@ -7,19 +8,27 @@ from pathlib import Path
 import torch
 from PIL import Image, ImageOps
 from transformers import AutoImageProcessor, AutoModel
+from dinov2_extract import MODEL_REVISION
 
 # Smoke test to extract 768 DINOv2 features from one house image.
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data-zip", type=Path)
+    parser.add_argument("--model-cache", type=Path)
+    parser.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
+    parser.add_argument("--local-files-only", action="store_true")
+    args = parser.parse_args()
+
     # Set file paths
     code_folder = Path(__file__).resolve().parent
-
-    # original project contains the data ZIP and cached model
-    original_project = code_folder.parent.parent / "COMP90086_Project"
-
     folds_path = code_folder / "results" / "folds.csv"
-    data_zip_path = original_project / "data" / "comp-90086-2026.zip"
-    model_cache = original_project / "house_project" / ".cache" / "huggingface"
+    data_zip_path = args.data_zip or code_folder.parent / "data" / "comp-90086-2026.zip"
+    model_cache = args.model_cache or code_folder / ".cache" / "huggingface"
+    if args.device == "auto":
+        args.device = "cuda" if torch.cuda.is_available() else "cpu"
+    if args.device == "cuda" and not torch.cuda.is_available():
+        parser.error("CUDA was requested but is not available.")
 
     # Read the first image filename from folds.csv
     with folds_path.open(newline="", encoding="utf-8") as file:
@@ -40,35 +49,33 @@ def main():
     print("Image name:", image_name)
     print("Image size:", house_image.size)
 
-    # Check that a CUDA GPU is available
-    if not torch.cuda.is_available():
-        raise RuntimeError("No available CUDA GPU found.")
-
-    print("Using GPU:", torch.cuda.get_device_name(0))
+    print("Using device:", torch.cuda.get_device_name(0) if args.device == "cuda" else args.device)
 
     # Load the image processor and pretrained model
     model_name = "facebook/dinov2-base"
 
     processor = AutoImageProcessor.from_pretrained(
         model_name,
+        revision=MODEL_REVISION,
         cache_dir=model_cache,
         use_fast=False,
-        local_files_only=True,
+        local_files_only=args.local_files_only,
     )
 
     model = AutoModel.from_pretrained(
         model_name,
+        revision=MODEL_REVISION,
         cache_dir=model_cache,
-        local_files_only=True,
+        local_files_only=args.local_files_only,
     )
 
-    model = model.to("cuda")
+    model = model.to(args.device)
     model.eval()
     model.requires_grad_(False)
 
     # Resize, crop and normalize the image, then create input tensors
     inputs = processor(images=house_image, return_tensors="pt")
-    inputs = inputs.to("cuda")
+    inputs = inputs.to(args.device)
 
     # Run DINOv2 and extract the CLS features for the whole image
     with torch.inference_mode():

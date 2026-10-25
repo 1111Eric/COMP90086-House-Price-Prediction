@@ -14,13 +14,12 @@ import torch
 import transformers
 from transformers import AutoImageProcessor, AutoModel
 
-from dinov2_extract import load_image, read_ids
+from dinov2_extract import MODEL_REVISION, load_image, read_ids
 from dinov2_ridge import sha
 
 # Extract flipped DINOv2 features and average them with original features.
 
 ROOT = Path(__file__).resolve().parent
-ORIGINAL_PROJECT = ROOT.parent.parent / "COMP90086_Project"
 MODEL_ID = "facebook/dinov2-base"
 FEATURE_TYPE = "0.5 * (original CLS + horizontal-flip CLS)"
 
@@ -46,9 +45,9 @@ def average_features(original, flipped):
 
 
 # Convert a batch of images into CLS features.
-def get_features(images, model, processor):
+def get_features(images, model, processor, device):
     inputs = processor(images=images, return_tensors="pt")
-    inputs = inputs.to("cuda")
+    inputs = inputs.to(device)
 
     with torch.inference_mode():
         outputs = model(**inputs)
@@ -209,7 +208,7 @@ def extract_split(split, archive, args, model, processor, versions):
             raise ValueError("Double-flip image check failed.")
         check_images.append(image)
 
-    reproduced = get_features(check_images, model, processor)
+    reproduced = get_features(check_images, model, processor, args.device)
     cached = all_original[:check_count]
     max_difference = float(np.max(np.abs(reproduced - cached)))
 
@@ -230,7 +229,7 @@ def extract_split(split, archive, args, model, processor, versions):
             flipped_image = ImageOps.mirror(image)
             images.append(flipped_image)
 
-        batch_features = get_features(images, model, processor)
+        batch_features = get_features(images, model, processor, args.device)
         check_features(batch_features, len(batch_ids))
         end = start + len(batch_ids)
         flipped[start:end] = batch_features
@@ -255,7 +254,8 @@ def extract_split(split, archive, args, model, processor, versions):
     metadata.update({
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "batch_size": args.batch_size,
-        "gpu": torch.cuda.get_device_name(0),
+        "device": args.device,
+        "device_name": torch.cuda.get_device_name(0) if args.device == "cuda" else args.device,
         "extraction_seconds": elapsed,
         "original_recheck_count": check_count,
         "original_recheck_max_abs_difference": max_difference,
@@ -273,8 +273,8 @@ def extract_split(split, archive, args, model, processor, versions):
 
 
 def main():
-    data_zip = ORIGINAL_PROJECT / "data" / "comp-90086-2026.zip"
-    model_cache = ORIGINAL_PROJECT / "house_project" / ".cache" / "huggingface"
+    data_zip = ROOT.parent / "data" / "comp-90086-2026.zip"
+    model_cache = ROOT / ".cache" / "huggingface"
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", choices=["train", "test", "all"], default="train")
@@ -284,6 +284,8 @@ def main():
 
     parser.add_argument("--data-zip", type=Path, default=data_zip)
     parser.add_argument("--model-cache", type=Path, default=model_cache)
+    parser.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
+    parser.add_argument("--local-files-only", action="store_true")
     parser.add_argument("--original-dir", type=Path, default=ROOT / "results" / "dinov2")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "results" / "dinov2_flip_avg")
     args = parser.parse_args()
@@ -303,26 +305,30 @@ def main():
     if args.original_dir in args.output_dir.parents:
         parser.error("Output must not be inside the original feature folder.")
 
-    if not args.data_zip.is_file() or not args.model_cache.is_dir():
-        parser.error("The data ZIP and model cache must exist.")
-
-    if not torch.cuda.is_available():
-        raise RuntimeError("No available CUDA GPU found.")
+    if not args.data_zip.is_file():
+        parser.error(f"Data ZIP not found: {args.data_zip}")
+    if args.local_files_only and not args.model_cache.is_dir():
+        parser.error(f"Model cache not found: {args.model_cache}")
+    if args.device == "auto":
+        args.device = "cuda" if torch.cuda.is_available() else "cpu"
+    if args.device == "cuda" and not torch.cuda.is_available():
+        parser.error("CUDA was requested but is not available.")
 
     torch.set_num_threads(4)
     torch.manual_seed(90086)
-    print("Using GPU:", torch.cuda.get_device_name(0))
+    print("Using device:", torch.cuda.get_device_name(0) if args.device == "cuda" else args.device)
 
     processor = AutoImageProcessor.from_pretrained(
-        MODEL_ID, cache_dir=args.model_cache,
-        use_fast=False, local_files_only=True,
+        MODEL_ID, revision=MODEL_REVISION, cache_dir=args.model_cache,
+        use_fast=False, local_files_only=args.local_files_only,
     )
 
     model = AutoModel.from_pretrained(
-        MODEL_ID, cache_dir=args.model_cache, local_files_only=True,
+        MODEL_ID, revision=MODEL_REVISION, cache_dir=args.model_cache,
+        local_files_only=args.local_files_only,
     )
 
-    model = model.to("cuda")
+    model = model.to(args.device)
     model.eval()
     model.requires_grad_(False)
 

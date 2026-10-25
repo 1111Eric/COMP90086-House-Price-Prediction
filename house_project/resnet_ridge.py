@@ -35,4 +35,4 @@ for f in range(5):
  results.append({'fold':f,'alpha':search.best_params_['ridge__alpha'],'mse':float(np.mean((y[valid]-pred[valid])**2))})
 pd.DataFrame(results).to_csv(out/'ridge_fold_results.csv',index=False)
 pd.DataFrame({'imageid':folds.imageid,'fold':folds.fold,'price':y,'prediction':pred}).to_csv(out/'ridge_oof.csv',index=False)
-(out/'ridge_summary.json').write_text(json.dumps({'oof_mse':float(np.mean((y-pred)**2)),'weights':'ResNet50 IMAGENET1K_V2','fold_status':'visually reviewed; pending teammate review','outer_folds':5,'inner_folds':3,'alphas':[1,10,100,1000,10000,100000,1000000]},indent=2))
+(out/'ridge_summary.json').write_text(json.dumps({'oof_mse':float(np.mean((y-pred)**2)),'weights':'ResNet50 IMAGENET1K_V2','fold_status':'visual review completed; independent repeat review not recorded','outer_folds':5,'inner_folds':3,'alphas':[1,10,100,1000,10000,100000,1000000]},indent=2))

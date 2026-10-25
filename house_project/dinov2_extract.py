@@ -19,12 +19,11 @@ from transformers import AutoImageProcessor, AutoModel
 
 # Set file paths
 ROOT = Path(__file__).resolve().parent
-ORIGINAL_PROJECT = ROOT.parent.parent / "COMP90086_Project"
-
-DATA_ZIP = ORIGINAL_PROJECT / "data" / "comp-90086-2026.zip"
-MODEL_CACHE = ORIGINAL_PROJECT / "house_project" / ".cache" / "huggingface"
+DATA_ZIP = ROOT.parent / "data" / "comp-90086-2026.zip"
+MODEL_CACHE = ROOT / ".cache" / "huggingface"
 
 MODEL_ID = "facebook/dinov2-base"
+MODEL_REVISION = "f9e44c814b77203eaa57a6bdbbd535f21ede1415"
 
 
 # Read image filenames in their original order.
@@ -160,7 +159,7 @@ def extract_split(archive, split, args, model, processor, versions):
                 images.append(image)
 
             inputs = processor(images=images, return_tensors="pt")
-            inputs = inputs.to("cuda")
+            inputs = inputs.to(args.device)
 
             outputs = model(**inputs)
             all_tokens = outputs.last_hidden_state
@@ -187,7 +186,8 @@ def extract_split(archive, split, args, model, processor, versions):
         "shape": list(all_features.shape),
         "dtype": str(all_features.dtype),
         "batch_size": args.batch_size,
-        "gpu": torch.cuda.get_device_name(0),
+        "device": args.device,
+        "device_name": torch.cuda.get_device_name(0) if args.device == "cuda" else args.device,
         "extraction_seconds": elapsed,
         "images_per_second": number_of_images / elapsed,
     })
@@ -232,6 +232,11 @@ def main():
     parser.add_argument("--split", choices=["train", "test", "all"], default="all")
     parser.add_argument("--limit", type=int, help="Use only the first N images.")
     parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--data-zip", type=Path, default=DATA_ZIP)
+    parser.add_argument("--model-cache", type=Path, default=MODEL_CACHE)
+    parser.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
+    parser.add_argument("--local-files-only", action="store_true",
+                        help="Require the pinned model revision to exist in the local cache.")
     args = parser.parse_args()
 
     if args.batch_size <= 0:
@@ -240,30 +245,35 @@ def main():
     if args.limit is not None and args.limit <= 0:
         parser.error("--limit must be positive.")
 
-    # Check the GPU
-    if not torch.cuda.is_available():
-        raise RuntimeError("No available CUDA GPU found.")
+    if not args.data_zip.is_file():
+        parser.error(f"Data ZIP not found: {args.data_zip}")
+    if args.device == "auto":
+        args.device = "cuda" if torch.cuda.is_available() else "cpu"
+    if args.device == "cuda" and not torch.cuda.is_available():
+        parser.error("CUDA was requested but is not available.")
 
     torch.set_num_threads(4)
     torch.manual_seed(90086)
 
-    print("Using GPU:", torch.cuda.get_device_name(0))
+    print("Using device:", torch.cuda.get_device_name(0) if args.device == "cuda" else args.device)
 
     # Load the same processor and model as the single-image script
     processor = AutoImageProcessor.from_pretrained(
         MODEL_ID,
-        cache_dir=MODEL_CACHE,
+        revision=MODEL_REVISION,
+        cache_dir=args.model_cache,
         use_fast=False,
-        local_files_only=True,
+        local_files_only=args.local_files_only,
     )
 
     model = AutoModel.from_pretrained(
         MODEL_ID,
-        cache_dir=MODEL_CACHE,
-        local_files_only=True,
+        revision=MODEL_REVISION,
+        cache_dir=args.model_cache,
+        local_files_only=args.local_files_only,
     )
 
-    model = model.to("cuda")
+    model = model.to(args.device)
     model.eval()
     model.requires_grad_(False)
 
@@ -280,7 +290,7 @@ def main():
     else:
         splits = [args.split]
 
-    with zipfile.ZipFile(DATA_ZIP) as archive:
+    with zipfile.ZipFile(args.data_zip) as archive:
         for split in splits:
             extract_split(archive, split, args, model, processor, versions)
 
