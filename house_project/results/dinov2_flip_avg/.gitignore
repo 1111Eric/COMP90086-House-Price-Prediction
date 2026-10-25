@@ -1,0 +1,2 @@
+# Keep pilot checks separate from the full experiment's tracked metrics.
+/pilot/

@@ -1,0 +1,19 @@
+{
+  "captured_utc": "2026-10-13T07:24:03.985333+00:00",
+  "sha256": {
+    "results/dinov2/dinov2_test.npy": "166eb8209dfded4ac7d2fcf3d3b87a8cd4a97a701d082c2ebf912919f7fc5b3f",
+    "results/dinov2/dinov2_test_ids.csv": "3b204c0887200c43fc7ff7e5e0f897b7b82ea16cf2387d55b3bf31759db57de9",
+    "results/dinov2/dinov2_test_metadata.json": "9f0bb6917b309ff6b70024fc1971b95bdc56b4fc2d410d4600dd00900d587234",
+    "results/dinov2/dinov2_train.npy": "9116ac87aa4e20ff3656c9550e349dbfc5c6d9278851aac3d4394567917feb9d",
+    "results/dinov2/dinov2_train_ids.csv": "b334692a0d4c0ab74564463d110ed32d60de57076146eddbbec822246e7a7bc5",
+    "results/dinov2/dinov2_train_metadata.json": "1dc2119296d7f348a66e8cc5e573090c7f7ae0e975df4f1637c4e5caa9c761d7",
+    "results/dinov2/ridge_fold_results.csv": "79dbb7a779f93b76e0413bda795b41489bba98ea64a93a8e9867d1829d3e9847",
+    "results/dinov2/ridge_oof.csv": "8f2bf88ad5a8115d96d824c28a730b68272e23d65a400574a29fd0ac45596990",
+    "results/dinov2/ridge_summary.json": "813301efef9ad88fdde3f4021abf96b4c97bba3e06472bd0fb02abf9f408b0cc",
+    "results/folds.csv": "5c100d8ed1578e33a848520b53b0b7d82cd6739470b486f8aadcd66eb7e196dc",
+    "results/ridge_oof.csv": "3fa87f466231fc06eb107743d358327077e3bdfbca69c0f8ff49034c02e14ec4",
+    "results/ridge_summary.json": "958dabf23f5a1ca3e379d98bf9a5e5332d9d49390a141514f8fa154305852261",
+    "dinov2_extract.py": "dc76c78f22492c7d44b2307154f894b490358a70ecaa8a05882cb8acc57c792b",
+    "dinov2_ridge.py": "38a1b1265204208fafd1833cef98fd9cf6e97be5c52fb0a98e671b31faa95f35"
+  }
+}

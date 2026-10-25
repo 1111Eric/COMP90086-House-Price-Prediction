@@ -1,0 +1,67 @@
+{
+  "created_utc": "2026-10-18T06:22:53.518473+00:00",
+  "model_id": "facebook/dinov2-base",
+  "model_revision": "f9e44c814b77203eaa57a6bdbbd535f21ede1415",
+  "feature_type": "last_hidden_state[:, 0, :] (CLS)",
+  "feature_shape": [
+    8000,
+    768
+  ],
+  "outer_folds": 5,
+  "inner_folds": 3,
+  "inner_cv": "GroupKFold(shuffle=False)",
+  "alphas": [
+    1,
+    10,
+    100,
+    300,
+    500,
+    700,
+    1000,
+    1500,
+    2000,
+    3000,
+    5000,
+    10000,
+    100000,
+    1000000
+  ],
+  "pipeline": "StandardScaler -> Ridge(solver=auto)",
+  "target": "original price in thousand USD",
+  "mse_units": "(thousand USD)^2",
+  "oof_mse": 93751.78668419713,
+  "fold_mse_sd": 2727.681253356017,
+  "fold_alphas": [
+    1500,
+    2000,
+    1500,
+    1500,
+    1500
+  ],
+  "historical_oof_mse": {
+    "mean_baseline": 156686.94404110187,
+    "resnet50_ridge": 119566.59643092183
+  },
+  "improvement_vs_mean_percent": 40.16617832586976,
+  "improvement_vs_resnet50_percent": 21.590319133687895,
+  "comparison_note": "Baselines recomputed from historical OOF files; not refitted in this run.",
+  "historical_sklearn_version": "1.8.0",
+  "versions": {
+    "numpy": "2.5.2",
+    "pandas": "3.0.6",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1"
+  },
+  "input_sha256": {
+    "folds.csv": "5c100d8ed1578e33a848520b53b0b7d82cd6739470b486f8aadcd66eb7e196dc",
+    "dinov2_train.npy": "9116ac87aa4e20ff3656c9550e349dbfc5c6d9278851aac3d4394567917feb9d",
+    "dinov2_train_metadata.json": "1dc2119296d7f348a66e8cc5e573090c7f7ae0e975df4f1637c4e5caa9c761d7"
+  },
+  "evaluation_seconds": 20.777852700004587,
+  "final_full_data_model_trained": false,
+  "test_predictions_generated": false,
+  "output_sha256": {
+    "ridge_oof.csv": "93fd53818483d2a2f8b0676f7b9bd9c0c1a65fc93337a8511b964f7529f099b4",
+    "ridge_fold_results.csv": "e67e9ffa9c9c8fccf87b280a0a648c19fb4f95579602cf711bed3d1d930d17fc"
+  }
+}

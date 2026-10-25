@@ -1,0 +1,70 @@
+{
+  "verified_utc": "2026-10-13T07:31:00.734983+00:00",
+  "feature_shape": [
+    8000,
+    768
+  ],
+  "features_finite": true,
+  "feature_averaging_identity": true,
+  "image_ids_and_folds_match": true,
+  "original_artifacts_unchanged": true,
+  "original_artifact_count": 14,
+  "output_hashes_match": true,
+  "fixed_ensemble_averages_verified": true,
+  "oof_mse": {
+    "resnet50_ridge": 119566.59643092181,
+    "dinov2_original_ridge": 93953.76161564013,
+    "dinov2_flip_avg_ridge": 93283.94716351028,
+    "ensemble_resnet_original": 98171.17903186705,
+    "ensemble_resnet_flip_avg": 97816.51443656167,
+    "ensemble_original_flip_avg": 93441.1150967901
+  },
+  "fold_mse": [
+    {
+      "fold": 0,
+      "resnet50_ridge": 123615.81227405168,
+      "dinov2_original_ridge": 95339.4116028097,
+      "dinov2_flip_avg_ridge": 94673.29617438154,
+      "ensemble_resnet_original": 100734.50744976797,
+      "ensemble_resnet_flip_avg": 100343.07766120622,
+      "ensemble_original_flip_avg": 94814.64548512621
+    },
+    {
+      "fold": 1,
+      "resnet50_ridge": 118271.92883855663,
+      "dinov2_original_ridge": 95018.80750094753,
+      "dinov2_flip_avg_ridge": 93818.83007951855,
+      "ensemble_resnet_original": 98310.2118229493,
+      "ensemble_resnet_flip_avg": 97846.32372349114,
+      "ensemble_original_flip_avg": 94251.362444274
+    },
+    {
+      "fold": 2,
+      "resnet50_ridge": 122686.94071121428,
+      "dinov2_original_ridge": 97218.75781208869,
+      "dinov2_flip_avg_ridge": 96522.4447239267,
+      "ensemble_resnet_original": 101036.44027654774,
+      "ensemble_resnet_flip_avg": 100517.61085497483,
+      "ensemble_original_flip_avg": 96696.59542497713
+    },
+    {
+      "fold": 3,
+      "resnet50_ridge": 115465.74599866179,
+      "dinov2_original_ridge": 91476.82111040571,
+      "dinov2_flip_avg_ridge": 90736.07373284607,
+      "ensemble_resnet_original": 94702.00282359251,
+      "ensemble_resnet_flip_avg": 94354.51315199371,
+      "ensemble_original_flip_avg": 90917.56592286244
+    },
+    {
+      "fold": 4,
+      "resnet50_ridge": 117792.55433212468,
+      "dinov2_original_ridge": 90715.01005194901,
+      "dinov2_flip_avg_ridge": 90669.09110687854,
+      "ensemble_resnet_original": 96072.73278647775,
+      "ensemble_resnet_flip_avg": 96021.04679114246,
+      "ensemble_original_flip_avg": 90525.40620671072
+    }
+  ],
+  "models_retrained_during_verification": false
+}

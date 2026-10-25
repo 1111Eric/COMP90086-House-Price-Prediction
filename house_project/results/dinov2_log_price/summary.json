@@ -1,0 +1,98 @@
+{
+  "created_utc": "2026-10-14T07:43:55.089383+00:00",
+  "model_id": "facebook/dinov2-base",
+  "model_revision": "f9e44c814b77203eaa57a6bdbbd535f21ede1415",
+  "feature_type": "0.5 * (original CLS + horizontal-flip CLS)",
+  "feature_shape": [
+    8000,
+    768
+  ],
+  "outer_folds": 5,
+  "inner_folds": 3,
+  "alphas": [
+    1,
+    10,
+    100,
+    1000,
+    10000,
+    100000,
+    1000000
+  ],
+  "pipeline": "StandardScaler -> Ridge(solver=auto)",
+  "log_transform": "natural log(price)",
+  "inverse_transform": "exp(predicted log price)",
+  "bias_correction": "none",
+  "prediction_clipping": "none",
+  "versions": {
+    "numpy": "2.5.2",
+    "pandas": "3.0.6",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1"
+  },
+  "tuning_metric": "MSE after inverse transform in original thousand-USD units",
+  "mse_units": "(thousand USD)^2",
+  "oof_mse": {
+    "original": 93283.94716351028,
+    "log": 96563.72167090714
+  },
+  "fold_mse_sd": {
+    "original": 2551.1462165200332,
+    "log": 2704.786228675096
+  },
+  "fold_alphas": {
+    "original": [
+      1000,
+      1000,
+      1000,
+      1000,
+      1000
+    ],
+    "log": [
+      1000,
+      1000,
+      1000,
+      1000,
+      1000
+    ]
+  },
+  "log_improvement_vs_original_percent": -3.5159045121107457,
+  "preferred_target_on_this_cv": "original",
+  "selection_scope": "Preference based on these fixed OOF comparisons; not an independent test score or a final full-data fit.",
+  "original_baseline_reproduced": true,
+  "original_artifacts_unchanged": true,
+  "input_sha256": {
+    "results\\dinov2\\dinov2_test.npy": "166eb8209dfded4ac7d2fcf3d3b87a8cd4a97a701d082c2ebf912919f7fc5b3f",
+    "results\\dinov2\\dinov2_test_ids.csv": "3b204c0887200c43fc7ff7e5e0f897b7b82ea16cf2387d55b3bf31759db57de9",
+    "results\\dinov2\\dinov2_test_metadata.json": "9f0bb6917b309ff6b70024fc1971b95bdc56b4fc2d410d4600dd00900d587234",
+    "results\\dinov2\\dinov2_train.npy": "9116ac87aa4e20ff3656c9550e349dbfc5c6d9278851aac3d4394567917feb9d",
+    "results\\dinov2\\dinov2_train_ids.csv": "b334692a0d4c0ab74564463d110ed32d60de57076146eddbbec822246e7a7bc5",
+    "results\\dinov2\\dinov2_train_metadata.json": "1dc2119296d7f348a66e8cc5e573090c7f7ae0e975df4f1637c4e5caa9c761d7",
+    "results\\dinov2\\ridge_fold_results.csv": "79dbb7a779f93b76e0413bda795b41489bba98ea64a93a8e9867d1829d3e9847",
+    "results\\dinov2\\ridge_oof.csv": "8f2bf88ad5a8115d96d824c28a730b68272e23d65a400574a29fd0ac45596990",
+    "results\\dinov2\\ridge_summary.json": "813301efef9ad88fdde3f4021abf96b4c97bba3e06472bd0fb02abf9f408b0cc",
+    "results\\dinov2_flip_avg\\.gitignore": "e9d3ddfd6dd4ee85b4145b72b637e749d73757aee917696ea1dae690297de098",
+    "results\\dinov2_flip_avg\\comparison_folds.csv": "7d7ff463e8388b936ffac4e3893f70ff4595ba9c2fdcd14ddbd0e194f3c583db",
+    "results\\dinov2_flip_avg\\comparison_summary.json": "f892a14566633f20eb0777ef81138c4ce09e86a01ececae2d6483572cef49a2e",
+    "results\\dinov2_flip_avg\\dinov2_train.npy": "f45544cfb44154387125bb9d25fb19c1a4bb348a592eccef31814f5ccfa0100a",
+    "results\\dinov2_flip_avg\\dinov2_train_flipped.npy": "7a730f83552041a05da703735f9909e1ebff50f77bf9740553c337976b5239a0",
+    "results\\dinov2_flip_avg\\dinov2_train_ids.csv": "b334692a0d4c0ab74564463d110ed32d60de57076146eddbbec822246e7a7bc5",
+    "results\\dinov2_flip_avg\\dinov2_train_metadata.json": "bf1a2d47b5efc16f056cf29f298306e181aee166dd8935ba286ae231702efa69",
+    "results\\dinov2_flip_avg\\ensemble_oof.csv": "8a3c5b75842761bded419180cc9986b171307179fe00773085c175a1ef15b6a9",
+    "results\\dinov2_flip_avg\\ridge_fold_results.csv": "38c8c8e2cf2662c9dbc58c3a5b79c1c37cbd61036d2e322776f438930bcbb027",
+    "results\\dinov2_flip_avg\\ridge_oof.csv": "ae4d224b229c4d285a21c9795daa1e5453a87a1b07fe06727a85aea7f607509a",
+    "results\\dinov2_flip_avg\\ridge_summary.json": "f8754382ea5fae7ed30f36a8fa644d4241f23249d8955e1824d5ebaaf0ac387b",
+    "results\\dinov2_flip_avg\\verification.json": "066b006ae3b4ff1c65ce9a115f451d021aff0f47d4b53c45e6f6b31b68e8f758",
+    "results\\folds.csv": "5c100d8ed1578e33a848520b53b0b7d82cd6739470b486f8aadcd66eb7e196dc",
+    "dinov2_ridge.py": "38a1b1265204208fafd1833cef98fd9cf6e97be5c52fb0a98e671b31faa95f35",
+    "dinov2_flip_eval.py": "f27409d9ea7365e859d69530f6b462150c2bc76c46d7ae9732468df91a75eb23"
+  },
+  "experiment_code_sha256": "a4a51bdf3584b638875050b28f4bf8909e01791010f02611621d4f955af60bbf",
+  "output_sha256": {
+    "fold_results.csv": "657143f7c8d4d3816713b889e5fd5b3a58408e47418d3efc33a79cf54e72a646",
+    "inner_tuning.csv": "307e6c6a8fa3195043245f2268c6bf4e23ac1786f180afaa9e58e423b3b84c96",
+    "log_price_oof.csv": "ac59c656a6702d011a6e81703c21fd95d46f7e7c80da79da872dbc973fa51c5c",
+    "original_price_oof.csv": "ae4d224b229c4d285a21c9795daa1e5453a87a1b07fe06727a85aea7f607509a"
+  },
+  "evaluation_seconds": 12.74735000031069,
+  "test_predictions_generated": false
+}

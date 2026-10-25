@@ -1,0 +1,77 @@
+{
+  "outer_folds": 5,
+  "inner_folds": 3,
+  "inner_cv": "GroupKFold(shuffle=False)",
+  "alphas": [
+    1,
+    10,
+    100,
+    300,
+    500,
+    700,
+    1000,
+    1500,
+    2000,
+    3000,
+    5000,
+    10000,
+    100000,
+    1000000
+  ],
+  "pipeline": "StandardScaler -> Ridge(solver=auto)",
+  "target": "original price in thousand USD",
+  "mse_units": "(thousand USD)^2",
+  "versions": {
+    "numpy": "2.5.2",
+    "pandas": "3.0.6",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1"
+  },
+  "created_utc": "2026-10-18T13:23:54.609677+00:00",
+  "oof_mse": {
+    "resnet50_ridge": 119566.59643092183,
+    "dinov2_original_ridge": 93953.76161564012,
+    "dinov2_flip_avg_ridge": 93145.36095741294,
+    "ensemble_resnet_original": 98171.17903186705,
+    "ensemble_resnet_flip_avg": 98400.07559204804,
+    "ensemble_original_flip_avg": 93326.94547267181
+  },
+  "improvement_vs_original_percent": {
+    "resnet50_ridge": -27.26110628764653,
+    "dinov2_original_ridge": 0.0,
+    "dinov2_flip_avg_ridge": 0.8604239408043113,
+    "ensemble_resnet_original": -4.488822313980534,
+    "ensemble_resnet_flip_avg": -4.732449132369565,
+    "ensemble_original_flip_avg": 0.6671538554598566
+  },
+  "ensemble_weights": {
+    "ensemble_resnet_original": {
+      "resnet50_ridge": 0.5,
+      "dinov2_original_ridge": 0.5
+    },
+    "ensemble_resnet_flip_avg": {
+      "resnet50_ridge": 0.5,
+      "dinov2_flip_avg_ridge": 0.5
+    },
+    "ensemble_original_flip_avg": {
+      "dinov2_original_ridge": 0.5,
+      "dinov2_flip_avg_ridge": 0.5
+    }
+  },
+  "weights_selected_from_validation_labels": false,
+  "residual_correlations": {
+    "ensemble_resnet_original": 0.8452017006893181,
+    "ensemble_resnet_flip_avg": 0.8570292901070632,
+    "ensemble_original_flip_avg": 0.9952499847629251
+  },
+  "historical_resnet_sklearn_version": "1.8.0",
+  "comparison_note": "ResNet OOF is historical, not refitted. DINOv2 original and flip runs share the recorded environment. All predictions use the same outer folds. MLP predictions were not supplied and are not included.",
+  "fold_mse_sd": {
+    "resnet50_ridge": 3455.9029638648685,
+    "dinov2_original_ridge": 2754.0558611509323,
+    "dinov2_flip_avg_ridge": 2571.3237829517147,
+    "ensemble_resnet_original": 2794.5645861265316,
+    "ensemble_resnet_flip_avg": 2716.1031056646634,
+    "ensemble_original_flip_avg": 2647.8876416791563
+  }
+}
